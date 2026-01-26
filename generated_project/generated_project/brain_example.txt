@@ -1,0 +1,33 @@
+# Example brain program (generic-ish)
+# Sweep right, mark, sweep left, then attempt some exploration.
+
+# perimeter-ish moves
+CWR
+BJPI
+MARK
+CWL
+BJPI
+MARK
+
+# store and backtrack demo
+PUSH
+MOVE_F
+MOVE_F
+PEEK
+BACKTRACK
+POP
+
+# cautious checks
+CWF
+CJPI
+MARK
+CWR
+CJPI
+MARK
+
+# repeat a small pattern
+RP 4 3
+MOVE_F
+CWR
+CJPI
+MARK

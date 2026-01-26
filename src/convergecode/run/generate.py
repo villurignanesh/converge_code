@@ -48,9 +48,9 @@ def main(
         "If omitted, the model must provide `run_command` in its plan JSON.",
     ),
     trace_dir: Path | None = typer.Option(
-        None,
+        Path("traces"),
         "--trace-dir",
-        help="If set, write a JSONL trace of prompts, raw model outputs, file writes, and bash validation outputs.",
+        help="Write a JSONL trace of prompts, raw model outputs, file writes, and bash validation outputs (default: traces/).",
     ),
 ) -> Any:
     load_env_file()

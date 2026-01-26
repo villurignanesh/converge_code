@@ -1,0 +1,57 @@
+{
+  "project": "Michael: The Curious Ant",
+  "language": "python",
+  "entrypoint": {
+    "accepted": [
+      "python main.py <maze_file> <brain_file> [output_file]",
+      "python -m virtual_ant <maze_file> <brain_file> [output_file]"
+    ]
+  },
+  "constants": {
+    "MAX_SIZE": "stack capacity (int)",
+    "MAX_NUMBER_OF_STEPS": "execution step cap (int)"
+  },
+  "required_actions": [
+    "MARK",
+    "MOVE_F",
+    "MOVE_B",
+    "MOVE_L",
+    "MOVE_R",
+    "CWL",
+    "CWR",
+    "CWF",
+    "CWB",
+    "PUSH",
+    "POP",
+    "PEEK",
+    "CLEAR",
+    "BJPI",
+    "CJPI",
+    "BACKTRACK",
+    "RP"
+  ],
+  "required_outputs": {
+    "final_stats_fields": [
+      "books",
+      "points",
+      "steps"
+    ],
+    "action_log": "executed action sequence written to an output file (path may be CLI arg or default)"
+  },
+  "edge_cases": [
+    "BJPI executed when last CW* returned x=0 => no movement and itch cleared.",
+    "CJPI executed without a prior itch => no-op or explicit error, but must not crash.",
+    "BACKTRACK executed without prior POP/PEEK => no-op and must not crash.",
+    "POP/PEEK on empty stack => no-op or explicit error, but must not crash.",
+    "PUSH when stack full (MAX_SIZE) => no-op or explicit error, but must not crash.",
+    "RP n t with n=0 or t=0 => no actions executed.",
+    "MAX_NUMBER_OF_STEPS reached mid-RP expansion => execution stops at cap.",
+    "CWL/CWR/CWF/CWB when adjacent cell is wall => x=0 and no itch.",
+    "Puzzle encountered without available book => points do not increase.",
+    "Multiple mazes in maze file => only first maze is loaded.",
+    "The action file logic should first sweep the outer perimeter to collect books and then a strategy to explore the entire maze",
+    "The action file must traverse the entire maze at end",
+    "The action file should be generic and solve atlease three puzzles",
+    "Use atleast 2 different mazes in the maze examples.txt file to see how the action file performs"
+  ]
+}

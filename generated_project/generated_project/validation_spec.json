@@ -1,0 +1,18 @@
+{
+  "edge_cases": [
+    "Stack overflow on PUSH when full (MAX_SIZE reached)",
+    "Stack underflow on POP/PEEK when empty",
+    "BJPI executed when last CW* found x=0 (must not move)",
+    "BJPI/CJPI executed without any prior CW* itch state (define deterministic behavior)",
+    "CWL/CWR/CWF/CWB scanning stops at wall and stops early at pheromone mark",
+    "BACKTRACK when no retrieved position is available (empty stack or no prior POP/PEEK)",
+    "RP n t where n=0 or t=0 (no-op) and where RP appears near end of file",
+    "Nested RP blocks or sequential RP blocks",
+    "MAX_NUMBER_OF_STEPS reached mid-RP expansion/execution",
+    "Maze file contains multiple mazes; only first maze is loaded",
+    "The action file logic should first sweep the outer perimeter to collect books and then a strategy to explore the entire maze",
+    "The action file must traverse the entire maze at end",
+    "The action file should be generic and solve atlease three puzzles",
+    "Use atleast 2 different mazes in the maze examples.txt file to see how the action file performs"
+  ]
+}

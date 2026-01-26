@@ -14,7 +14,7 @@ from convergecode.utils.trace import TraceWriter
 class GenerateValidateConfig:
     max_iters: int = 8
     validate_timeout_s: int = 120
-    trace_dir: Path | None = None
+    trace_dir: Path | None = Path("traces")
 
 
 @dataclass(frozen=True)
