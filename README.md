@@ -1,0 +1,104 @@
+# ConvergeCode
+
+ConvergeCode is a minimal research-oriented pipeline for **generating Python code from project descriptions**.
+
+It follows a simple loop:
+
+- **extract KG** from the description (optional)
+- **generate** a candidate codebase (LLM → JSON plan → files)
+- **run** the generated project (bash)
+- **repair** based on execution output
+- repeat until it **converges**
+
+The implementation is intentionally small: **one stateless subprocess per bash command** (`subprocess.run(..., shell=True)`).
+
+## Install
+
+Create and activate a virtual environment (recommended), then:
+
+```bash
+python -m pip install -e .
+```
+
+For tests:
+
+```bash
+python -m pip install -e ".[dev]"
+```
+
+## Configure API key / model
+
+Create a `.env` in the repo root:
+
+```bash
+OPENAI_API_KEY=...
+LLM_MODEL=gpt-5.2
+LLM_BASE_URL=https://api.openai.com/v1
+```
+
+Notes:
+- **KG extraction** uses `LLM_MODEL` / `LLM_BASE_URL` and `OPENAI_API_KEY`.
+- **Code generation** uses CLI flags `--model` / `--base-url` and `OPENAI_API_KEY`.
+
+## Run
+
+From the repo root:
+
+```bash
+PYTHONPATH=src python -m convergecode src/124_project.txt --out generated_project
+```
+
+Outputs:
+- **Generated code**: written under `--out` (default: `generated_project/`)
+- **KG**: `--out/kg.json` (unless `--skip-kg`)
+- **Final result summary**: printed as JSON on stdout
+
+### Overwrite behavior
+
+Running again with the same `--out` will **overwrite files with the same paths**.
+
+## Validation (run-only)
+
+ConvergeCode validates by **executing the generated project only** (no compile-only checks by default).
+
+- The model must include a `run_command` string in its JSON plan (executed inside `--out`).
+- Or you can override with `--run-cmd`.
+
+Example:
+
+```bash
+PYTHONPATH=src python -m convergecode src/124_project.txt \
+  --out generated_project \
+  --run-cmd "python -m pytest -q"
+```
+
+## Tracing / interpretability
+
+Enable structured tracing (JSONL):
+
+```bash
+PYTHONPATH=src python -m convergecode src/124_project.txt \
+  --out generated_project \
+  --trace-dir traces
+```
+
+This writes `traces/trace_YYYYMMDD-HHMMSS.jsonl` containing:
+- exact LLM prompts (system/user messages)
+- raw model outputs (generate + judge)
+- which files were written
+- executed bash commands + outputs + return codes
+
+Limitations:
+- ConvergeCode **cannot access true internal chain-of-thought**. Traces capture **inputs/outputs** and observable behavior.
+
+## Plan schema (what the model must output)
+
+The generator returns JSON:
+
+```json
+{
+  "files": [{"path": "relative/path.py", "content": "..." }],
+  "run_command": "python main.py",
+  "notes": "optional"
+}
+```

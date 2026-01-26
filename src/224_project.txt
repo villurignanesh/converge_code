@@ -1,0 +1,220 @@
+ESE 224 - Course Project
+Spring 2023
+Prof. Alex Doboli
+
+Due Date: May 14 midnight
+
+Devise a C++ program that implements the following functionality. 
+
+OVERVIEW
+
+Five substations called EB, OF, RL, TM and HD serve an area in Central New York State north of the City of X. They experience line reliability performance and substation/feeder capacity issues. 
+The substations are supplied by a single XYZ kV line that begins in City of M, continues into Y Park and follows State Route ABC until it terminates at R Lake. This line traverses through some of the more remote communities in New York State. 
+
+POWER DELIVERY AND BACKUP
+
+The five substations are powering customers living in that area as well as five different hospitals, e.g., each substation powers a different hospital. 
+Each hospital has several teams of surgeons that perform important surgeries.
+During power outages each hospital relies on backup generators for power supply, e.g., solar cells and batteries. But their capacity is limited, and the hospital might run out of energy if the power system is not repaired on time. The capacity CAP of backup generator-supplied power available at a hospital is a variable of your program. Each hospital can have a different capacity available to it.   
+
+POWER OUTAGES
+
+The five substations are experiencing line reliability performance and substation capacity issues resulting in outages. Due to the proximity to the Y Park portion of State Route ABC, motor vehicle accidents as well as tree trimming, and clearing are a problem. 
+The figure below shows the number and root cause of outages from 2008 to 2016.
+
+
+Figure 1: Causes of power outages
+
+
+The interruption characteristics for the five substations are as shown in Table I:
+
+
+Table I: Interruption characteristics
+
+
+
+
+TICKETS FROM REPAIR CREWS
+
+The crews addressing the power outages must first survey the area to assess the nature of an outage. For each substation EB, OF, RL, TM or HD, crews produce tickets like the one shown in Figure 2. 
+Tickets indicate the time, address, and the nature of the observed issue. Each ticket is updated as the specific damage issues are addressed by a crew.  
+
+
+Figure 2: Ticket describing a power outage at a substation
+
+
+FUNCTIONALITY OF THE C++ PROGRAM
+
+Your C++ program must help improving the reliability of the five substations in the presence of power outages.
+The C++ program should implement the following functions:
+Creates and manages a database that stores all tickets received during power outages. The database must realize the following functions:
+Adds a new ticket for a new power outage including the information shown in Figure 2.
+Updates the ticket for an outage by adding a new line as shown in lines 2 and below in Figure 2. Each line represents a repairing step.  
+Displays the entire content of the ticket for a specific outage. 
+Displays all power outages that occurred at a station occurred within a certain period of time described by a starting date and an end date. 
+Identifies the Y most similar tickets for previous power outages at the same substation. Y is a parameter of your program. 
+Identifies the Z most similar tickets for power outages at different substations. Z is a parameter of your program.   
+Displays the K most frequent words that occurred in the comments column of the tickets issued for a specific substation. K is a parameter of your program. 
+
+Creates and manages a database that stores the performance of each team of surgeons. 
+Adds a new team of surgeons to a hospital. 
+Removes a team of surgeons from a hospital. 
+Adds a new surgeon to a team.
+Removes a surgeon from a team.
+Adds a completed surgery to a specific team. The information includes the surgery time in minutes and the difficulty of the surgery (in points, 1 being the easiest and 10 the most difficult surgery). 
+Displays all surgeries performed by a team as well as its average number of points per hour earned by the team. 
+Displays all surgeries performed at a hospital during a period of time identified by a start date and an end date. 
+Displays all the teams at the five hospitals in the order of their average number of points per hour. 
+
+Optimizes the power available to a team of surgeons based on the expected performance of the team. The suggested algorithm should include the following steps, but you can devise your own solution too: (1) Use the information about the previous surgeries to estimate the number of hours required by a team to perform different kind of surgeries. For example, the average time predicts the amount of time needed to complete a surgery of certain difficulty, but other estimation procedures can be used too. (2) Use the information about the difficulty of previous surgeries to estimate what are the more likely surgeries that might be needed while the power at the hospital is down. (3) Use the predictions in steps (1) and (2) to predict the amount of energy required by each team of surgeons at each of the five hospitals. (4) Distribute the available capacity CAP of the hospital [CAP is due to the backup generators], so that a hospital’s teams of surgeons can achieve the most outcome for the available capacity CAP. Explain in your report why your algorithmic strategy is a good solution.   
+   
+Minimizes the total number of customer hour interruptions over a certain amount of time. The suggested algorithm should include the following steps, but you can devise your own solution too: (1) After a power outage occurs, a team assesses the damage and creates the ticket with the first row indicating the nature of the damage, as shown in Figure 2. (2) Then, the nature of the damage is used to assess the expected amount of repair time based on the most similar previous damages from the station as well as the most similar damages from other stations. (3) Next, it uses the number of serviced customers in Table II to estimate the total number of customer hour interruptions for all the five substations, assuming that there are enough crews to repair all substations at the same time. (4) However, the number of existing crews (TOT) is less than the required number. Find the dispatching scheme of the TOT crews, so that the total number of customer hours is minimized. (5) Extend the solution for Step 4 so that the total time hospitals are without energy is minimized too. (6) Extend the solution for Step 4 so that hospitals with more effective surgery teams are the least amount of time without power.  Explain in your report why your algorithmic strategy is a good solution.
+
+Use Figure 1 to predict the nature of power outages during the next year. Then, use these predictions together with the results of your algorithms for Steps 3 and 4 to predict the expected performance of all surgery teams during the power outages of the next year, the amount of time the surgery teams will be without power during the next year, and the expected total number of customer hour interruptions during the next year. Explain in your report why your algorithmic strategy is a good solution.
+
+TO Dos
+Select the data structures required to implement each of the databases [ database of tickets and database of surgeon teams ].
+Devise an algorithm that implements the optimization requirement of Step 3 (optimizes the power distribution to the surgeon teams).
+Devise an algorithm that implements the requirements of Step 4. 
+Devise a solution for the requirements of Step 5.    
+Execute the program for different values of the parameters, such as parameters Y, Z, K, CAP, and TOT. Discuss the effect of these parameters on the results of the algorithms for Steps, 3, 4, and 5. 
+Prepare a report presenting the C++ program, algorithms, the used data structures as well as the results that were produced for different parameter values. Describe the set of tests that were conducted for your code. Explain your design decisions and their effectiveness.
+Your submission should include the following items: 1) the C++ code, 2) the performed tests and the used data to perform the tests, and 3) the PDF file of your report. 
+
+
+Starting pseudocode – Item 3
+04/30/2022
+
+Note: Here is a starting idea on how to approach Item 3 of your project. But this is by no means the complete solution or the best solution.
+
+Step 1: 
+// Use the information about the previous surgeries to estimate the number of hours required by a team
+// to perform different kind of surgeries. For example, the average time predicts the amount of time
+// needed to complete a surgery of certain difficulty, but other estimation procedures can be used too. 
+
+for (each team t at hospital H) {
+for (all surgeries performed by team t in the past) 
+	compute the average time required by team t to complete a
+ 	surgery of difficulty c;
+
+	// alternatively, instead of the average time to complete a
+	// a certain kind of surgery, you could store the
+// distributions of the execution times, and use the 
+// distribution to predict the time of the next surgery
+
+// finally, the third alternative is to compute the averages
+// over periods of time (e.g., over one year), and then used
+// these averages to predict the time of a surgery
+}
+
+Step 2: 
+// Use the information about the difficulty of previous surgeries to estimate what are the more likely 
+// surgeries that might be needed while the power at the hospital is down. 
+
+for (all surgeries s at hospital H) {
+	N1 = count the number of surgeries for each difficulty type;
+	N2 = count the number of surgeries per hour; 
+} 
+
+N = all surgeries that were performed at hospital H; 
+
+for (all surgery types t) {
+	estimate the number of expected surgeries of type t per hour using
+	the formula N1 / N * N2; 
+}
+Step 3: 
+// Use the predictions in steps (1) and (2) to predict the amount of energy required by each team of
+// surgeons at each of the five hospitals. 
+
+for (each surgery type t) {
+	use the number of expected surgeries found in Step 2 to predict 
+	how many surgeries of this kind are expected to occur during
+	the estimated time the power is down; 
+}
+
+for (each team t of surgeons at hospital H) {
+	use the estimates at Step 1 to find the time it takes for the 
+	team to complete each surgery of type t assuming that the team
+	performs all surgeries by itself;
+	find the required energy assuming that the surgery equipment of
+every team utilizes the same amount of energy; 
+}
+
+Step 4: 
+// Distribute the available capacity CAP of the hospital [CAP is due to the backup generators], so that a 
+// hospital’s teams of surgeons can achieve the most outcome for the available capacity CAP. 
+
+while (CAP > 0) {
+	for (each hour of the estimated length of the power outage) {
+for (each surgery that is expected to occur, in the order of their expected number and complexity) {
+			find the team x that is available and is most effective
+in handling that surgery type, such as the team that
+has required least amount of time for that type of
+surgeries;  
+
+assign team x to perform the surgery;
+
+CAP = CAP – energy expected to be used by team x;
+
+estimate the time moment when team x will finish the
+assigned surgery;
+		}
+}
+} 
+
+
+Starting pseudocode – Item 4
+04/30/2022
+
+Note: Here is a starting idea on how to approach Item 4 of your project. But this is by no means the complete solution or the best solution.
+
+Step 1: 
+
+// After a power outage occurs, a team assesses the damage and creates the ticket with the first row
+// indicating the nature of the damage, as shown in Figure 2.
+
+A new ticket is created for a new power outage at substation s; // data
+// is input for each item of the first line of a ticket
+
+Step 2: 
+// Then, the nature of the damage is used to assess the expected amount of repair time based on the
+// most similar previous damages from the station as well as the most similar damages from other
+// stations.
+
+Step 3: 
+// Next, it uses the number of serviced customers in Table II to estimate the total number of customer
+// hour interruptions for all the five substations, assuming that there are enough crews to repair all 
+// substations at the same time. 
+
+
+Step 4: 
+// However, the number of existing crews (TOT) is less than the required number. Find the dispatching 
+// scheme of the TOT crews, so that the total number of customer hours is minimized.
+
+while (there are unrepaired power outages) {
+while (TOT > 0) {
+		for (each unrepaired substation s in the decreasing order of their number of
+ customer hours) {
+use previous tickets for the same kind of outage type to 
+estimate the number N of crew that should be sent to repair 
+the outage at substation s; 
+			assign N crews to repair the power outage;
+			TOT = TOT – N;
+			compute when the assigned crews are available again because they finished their
+ assigned job; 
+}
+}
+}
+ 
+
+Step 5: 
+// Extend the solution for Step 4 so that the total time hospitals are without energy is minimized too. 
+Extend the condition of the for loop (the condition is in bold and underlined) to also include the amount of time the related hospital is without power, considering that the hospital has its own local power capacity CAP. 
+
+Step 6: 
+// Extend the solution for Step 4 so that hospitals with more effective surgery teams are the least amount 
+// of time without power.
+
+Extend the condition of the for loop (the condition is in bold and underlined) to also include the amount of time the related hospital is without power, considering that the hospital has its own local power capacity CAP and also the characteristics of the surgeries that are likely to occur during the power outage and the power requirements of its surgery teams. 
+
+
