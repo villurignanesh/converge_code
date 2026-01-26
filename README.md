@@ -72,6 +72,21 @@ PYTHONPATH=src python -m convergecode src/124_project.txt \
   --run-cmd "python -m pytest -q"
 ```
 
+## Validation plan + consent (phase 1)
+
+By default, ConvergeCode now drafts a **validation plan** before code generation:
+- Extracts **constraints** and **KG-guided edge cases**
+- Writes a draft **pytest validation file**
+- Writes a concise **spec file** (JSON, can include edited edge cases)
+- Prompts you to **review/edit** the draft files and **accept** or exit
+
+After acceptance, the edited files are locked in and used for validation.
+
+Flags:
+- `--no-validation-plan` disables the draft/consent step
+- `--accept-validation` skips the prompt (auto-accepts the draft)
+- `--no-overwrite-validation` keeps your accepted validation files unchanged during iterations
+
 ## Tracing / interpretability
 
 Enable structured tracing (JSONL):

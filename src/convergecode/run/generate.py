@@ -6,7 +6,7 @@ from typing import Any
 
 import typer
 
-from convergecode.agents.generate_validate import GenerateValidateAgent, GenerateValidateConfig
+from convergecode.agents.generate_validate import GenerateValidateAgent, GenerateValidateConfig, ValidationPlan
 from convergecode.environments.local import LocalEnvironment
 from convergecode.kg_extraction import build_kg
 from convergecode.models.openai_chat import OpenAIChatModel
@@ -25,6 +25,17 @@ def main(
     max_iters: int = typer.Option(8, "--max-iters"),
     skip_kg: bool = typer.Option(False, "--skip-kg", help="Skip KG extraction (pass empty KG)."),
     write_kg_json: Path | None = typer.Option(None, "--write-kg-json", help="Optional path to write KG JSON."),
+    use_validation_plan: bool = typer.Option(True, "--validation-plan/--no-validation-plan"),
+    accept_validation: bool = typer.Option(
+        False,
+        "--accept-validation",
+        help="Auto-accept the generated validation file without prompting.",
+    ),
+    overwrite_validation: bool = typer.Option(
+        True,
+        "--overwrite-validation/--no-overwrite-validation",
+        help="If disabled, do not overwrite the accepted validation files during iterations.",
+    ),
     validate_cmd: list[str] = typer.Option(
         None,
         "--validate-cmd",
@@ -61,7 +72,49 @@ def main(
         LocalEnvironment(),
         config=GenerateValidateConfig(max_iters=max_iters, trace_dir=trace_dir),
     )
-    result = agent.run(description=description, kg=kg, out_dir=out_dir, run_command=run_cmd)
+    validation_plan: ValidationPlan | None = None
+    if use_validation_plan:
+        validation_plan = agent.draft_validation_plan(description=description, kg=kg, out_dir=out_dir)
+        agent.write_validation_file(out_dir, validation_plan)
+        agent.write_spec_file(out_dir, validation_plan)
+        validation_preview = (
+            f"Validation command:\n{validation_plan.command}\n\n"
+            f"Constraints:\n- " + "\n- ".join(validation_plan.constraints or ["(none)"]) + "\n\n"
+            f"Edge cases:\n- " + "\n- ".join(validation_plan.edge_cases or ["(none)"]) + "\n\n"
+            f"File path (edit before accepting):\n{validation_plan.file_path}\n\n"
+            f"File content:\n{validation_plan.file_content}\n\n"
+            f"Spec path (edit before accepting):\n{validation_plan.spec_path}\n\n"
+            f"Spec content:\n{validation_plan.spec_content}"
+        )
+        if not accept_validation and not typer.confirm(f"Use this validation file?\n\n{validation_preview}"):
+            raise typer.Exit(code=1)
+        edited_content = (out_dir / validation_plan.file_path).read_text(encoding="utf-8")
+        edited_spec = (out_dir / validation_plan.spec_path).read_text(encoding="utf-8")
+        spec_data = json.loads(edited_spec)
+        edge_cases = validation_plan.edge_cases
+        if isinstance(spec_data, dict):
+            spec_edge_cases = spec_data.get("edge_cases")
+            if isinstance(spec_edge_cases, list):
+                edge_cases = [str(item) for item in spec_edge_cases]
+        validation_plan = ValidationPlan(
+            constraints=validation_plan.constraints,
+            file_path=validation_plan.file_path,
+            file_content=edited_content,
+            spec_path=validation_plan.spec_path,
+            spec_content=edited_spec,
+            edge_cases=edge_cases,
+            command=validation_plan.command,
+            notes=validation_plan.notes,
+        )
+
+    result = agent.run(
+        description=description,
+        kg=kg,
+        out_dir=out_dir,
+        run_command=run_cmd,
+        validation_plan=validation_plan,
+        overwrite_validation_files=overwrite_validation,
+    )
     typer.echo(json.dumps(result, indent=2))
     raise typer.Exit(code=0 if result["status"] == "pass" else 2)
 

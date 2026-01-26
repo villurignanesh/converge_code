@@ -17,6 +17,18 @@ class GenerateValidateConfig:
     trace_dir: Path | None = None
 
 
+@dataclass(frozen=True)
+class ValidationPlan:
+    constraints: list[str]
+    file_path: str
+    file_content: str
+    spec_path: str
+    spec_content: str
+    edge_cases: list[str]
+    command: str
+    notes: str = ""
+
+
 def _default_validation_commands() -> list[str]:
     return []
 
@@ -38,6 +50,8 @@ class GenerateValidateAgent:
         kg: dict[str, Any] | None,
         out_dir: Path,
         run_command: str | None = None,
+        validation_plan: ValidationPlan | None = None,
+        overwrite_validation_files: bool = True,
     ) -> dict[str, Any]:
         out_dir.mkdir(parents=True, exist_ok=True)
         commands = _default_validation_commands()
@@ -57,9 +71,23 @@ class GenerateValidateAgent:
                     "iteration_start",
                     {"iteration": i, "previous_feedback": feedback},
                 )
-            plan = self._generate(description=description, kg=kg, out_dir=out_dir, feedback=feedback, iteration=i)
+            plan = self._generate(
+                description=description,
+                kg=kg,
+                out_dir=out_dir,
+                feedback=feedback,
+                iteration=i,
+                validation_plan=validation_plan,
+            )
             self._apply_plan(out_dir, plan)
-            effective_run = run_command or str(plan.get("run_command", "")).strip()
+            if validation_plan and overwrite_validation_files:
+                self._write_validation_file(out_dir, validation_plan)
+                self._write_spec_file(out_dir, validation_plan)
+            effective_run = (
+                run_command
+                or (validation_plan.command if validation_plan else "")
+                or str(plan.get("run_command", "")).strip()
+            )
             if not effective_run:
                 raise ValueError("Missing run command. Provide --run-cmd or include run_command in the plan JSON.")
             validation = self._validate(out_dir, [effective_run])
@@ -81,6 +109,103 @@ class GenerateValidateAgent:
             self._trace.write("run_end", {"status": "fail", "iteration": self.config.max_iters})
         return {"status": "fail", "iteration": self.config.max_iters, "validation": validation, "verdict": verdict}
 
+    def draft_validation_plan(
+        self,
+        *,
+        description: str,
+        kg: dict[str, Any] | None,
+        out_dir: Path,
+    ) -> ValidationPlan:
+        system = (
+            "You are a careful software engineer. "
+            "Extract the key constraints of the task and propose a validation file.\n"
+            "Return ONLY valid JSON.\n"
+        )
+        schema = {
+            "constraints": ["short, testable constraints"],
+            "validation_file": {"path": "tests/test_requirements.py", "content": "pytest file contents"},
+            "spec_file": {"path": "validation_spec.json", "content": "JSON spec content"},
+            "edge_cases": ["short edge case descriptions from KG or task"],
+            "command": "validation command to run from out_dir (prefer pytest)",
+            "notes": "short",
+        }
+        user = {
+            "task": description,
+            "kg": kg or {},
+            "out_dir": str(out_dir),
+            "output_schema_example": schema,
+            "rules": [
+                "Keep constraints minimal, specific, and testable.",
+                "Prefer a pytest-based validation file.",
+                "Use a relative path under out_dir.",
+                "Use the KG to propose edge cases where possible.",
+                "Spec file should be concise JSON and include an edge_cases array when possible.",
+                "Do not include extra keys outside the schema.",
+            ],
+            "tools": {
+                "explore": ["ls", "grep", "cat"],
+                "understand_failure": ["pytest"],
+                "edit_code": ["apply_patch"],
+                "verify": ["pytest", "git diff", "validation agent"],
+            },
+        }
+        messages = [
+            {"role": "system", "content": system},
+            {"role": "user", "content": json.dumps(user, ensure_ascii=False)},
+        ]
+        raw_msg = self.model.query(messages)
+        raw = raw_msg["content"]
+        if self._trace:
+            self._trace.write(
+                "llm_validation_plan",
+                {
+                    "messages": messages,
+                    "raw_response": raw,
+                },
+            )
+        plan = _extract_json_payload(raw)
+        constraints = plan.get("constraints", [])
+        if not isinstance(constraints, list):
+            raise ValueError("Validation plan constraints must be a list.")
+        validation_file = plan.get("validation_file", {})
+        if not isinstance(validation_file, dict):
+            raise ValueError("Validation plan must include validation_file.")
+        spec_file = plan.get("spec_file", {})
+        if not isinstance(spec_file, dict):
+            raise ValueError("Validation plan must include spec_file.")
+        file_path = str(validation_file.get("path", "")).strip()
+        file_content = str(validation_file.get("content", ""))
+        spec_path = str(spec_file.get("path", "")).strip()
+        spec_content = str(spec_file.get("content", ""))
+        edge_cases = plan.get("edge_cases", [])
+        if not isinstance(edge_cases, list):
+            raise ValueError("Validation plan edge_cases must be a list.")
+        command = str(plan.get("command", "")).strip()
+        notes = str(plan.get("notes", "")).strip()
+        if not file_path or not spec_path or not command:
+            raise ValueError("Validation plan must include file path, spec path, and command.")
+        if self._trace:
+            self._trace.write(
+                "validation_plan_parsed",
+                {
+                    "n_constraints": len(constraints),
+                    "file_path": file_path,
+                    "spec_path": spec_path,
+                    "command": command,
+                    "notes": notes,
+                },
+            )
+        return ValidationPlan(
+            constraints=[str(c) for c in constraints],
+            file_path=file_path,
+            file_content=file_content,
+            spec_path=spec_path,
+            spec_content=spec_content,
+            edge_cases=[str(c) for c in edge_cases],
+            command=command,
+            notes=notes,
+        )
+
     def _generate(
         self,
         *,
@@ -89,6 +214,7 @@ class GenerateValidateAgent:
         out_dir: Path,
         feedback: str,
         iteration: int,
+        validation_plan: ValidationPlan | None,
     ) -> dict[str, Any]:
         system = (
             "You are a careful software engineer. "
@@ -106,6 +232,10 @@ class GenerateValidateAgent:
             "out_dir": str(out_dir),
             "iteration": iteration,
             "previous_feedback": feedback,
+            "validation_constraints": validation_plan.constraints if validation_plan else [],
+            "validation_spec": validation_plan.spec_content if validation_plan else "",
+            "validation_edge_cases": validation_plan.edge_cases if validation_plan else [],
+            "validation_command": validation_plan.command if validation_plan else "",
             "output_schema_example": schema,
             "rules": [
                 "Only touch files under out_dir.",
@@ -141,6 +271,36 @@ class GenerateValidateAgent:
                 },
             )
         return plan
+
+    def _write_validation_file(self, out_dir: Path, validation_plan: ValidationPlan) -> None:
+        rel = validation_plan.file_path.lstrip("/").strip()
+        if not rel:
+            raise ValueError("Validation file path is empty.")
+        target = (out_dir / rel).resolve()
+        if out_dir.resolve() not in target.parents and target != out_dir.resolve():
+            raise ValueError(f"Refusing to write outside out_dir: {rel}")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        Path(target).write_text(validation_plan.file_content, encoding="utf-8")
+        if self._trace:
+            self._trace.write("validation_file_written", {"path": rel})
+
+    def _write_spec_file(self, out_dir: Path, validation_plan: ValidationPlan) -> None:
+        rel = validation_plan.spec_path.lstrip("/").strip()
+        if not rel:
+            raise ValueError("Spec file path is empty.")
+        target = (out_dir / rel).resolve()
+        if out_dir.resolve() not in target.parents and target != out_dir.resolve():
+            raise ValueError(f"Refusing to write outside out_dir: {rel}")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        Path(target).write_text(validation_plan.spec_content, encoding="utf-8")
+        if self._trace:
+            self._trace.write("validation_spec_written", {"path": rel})
+
+    def write_validation_file(self, out_dir: Path, validation_plan: ValidationPlan) -> None:
+        self._write_validation_file(out_dir, validation_plan)
+
+    def write_spec_file(self, out_dir: Path, validation_plan: ValidationPlan) -> None:
+        self._write_spec_file(out_dir, validation_plan)
 
     def _apply_plan(self, out_dir: Path, plan: dict[str, Any]) -> None:
         files = plan.get("files", [])
@@ -214,5 +374,5 @@ class GenerateValidateAgent:
         return {"status": status, "feedback": feedback}
 
 
-__all__ = ["GenerateValidateAgent", "GenerateValidateConfig"]
+__all__ = ["GenerateValidateAgent", "GenerateValidateConfig", "ValidationPlan"]
 
