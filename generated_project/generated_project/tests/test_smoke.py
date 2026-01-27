@@ -1,39 +1,40 @@
-from __future__ import annotations
+import os
+from pathlib import Path
 
-import textwrap
-
-from virtual_ant.runner import run
+from virtual_ant import run
 
 
-def test_basic_run(tmp_path):
-    maze = textwrap.dedent(
-        """
-        #####
-        #E B#
-        # 1 #
-        #####
-        """
-    ).lstrip("\n")
-    brain = textwrap.dedent(
-        """
-        MOVE_R
-        MOVE_R
-        MOVE_L
-        MOVE_L
-        MOVE_R
-        MOVE_R
-        MOVE_B
-        """
-    ).lstrip("\n")
+def test_run_smoke(tmp_path: Path):
+    maze = tmp_path / "maze.txt"
+    brain = tmp_path / "brain.txt"
+    out = tmp_path / "out.txt"
 
-    maze_file = tmp_path / "m.txt"
-    brain_file = tmp_path / "b.txt"
-    out_file = tmp_path / "o.txt"
-    maze_file.write_text(maze, encoding="utf-8")
-    brain_file.write_text(brain, encoding="utf-8")
+    # Simple maze with entry, one book, one puzzle worth 5.
+    # E at (0,0). Move right to book, then down to puzzle.
+    maze.write_text(
+        "E B\n"
+        " 5#\n",
+        encoding="utf-8",
+    )
 
-    stats = run(str(maze_file), str(brain_file), str(out_file))
+    brain.write_text(
+        "MOVE_R\n"  # collect book
+        "MOVE_F\n"  # go to puzzle and solve (consumes book)
+        "MARK\n"
+        "CWR\n"
+        "BJPI\n"  # should be no-op due to wall/# or edge
+        "RP 2 2\n"
+        "MOVE_L\n"
+        "MOVE_R\n",
+        encoding="utf-8",
+    )
+
+    stats = run(str(maze), str(brain), str(out), max_steps=100, max_size=10)
+
+    assert out.exists()
+    content = out.read_text(encoding="utf-8").strip().splitlines()
+    assert len(content) > 0
+
     assert set(stats.keys()) == {"books", "points", "steps"}
-    assert stats["steps"] == 7
-    # should have collected the book at (1,3)
-    assert stats["books"] in (0, 1)
+    assert stats["points"] == 5
+    assert stats["steps"] <= 100

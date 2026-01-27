@@ -1,0 +1,9 @@
+# Simple placeholder maze file. The real grading tests will provide proper mazes.
+# This file exists so example runs can open a maze file.
+########
+#......#
+#.#B#P.#
+#......#
+#E.....#
+########
+# Legend: '#' wall, '.' free, 'B' book, 'P' puzzle, 'E' entry

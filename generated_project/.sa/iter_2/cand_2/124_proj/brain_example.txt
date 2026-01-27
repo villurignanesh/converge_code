@@ -1,0 +1,27 @@
+# Simple demo brain
+# Grab book, go to puzzle, solve it, then stop.
+MOVE_R
+MOVE_R
+MOVE_R
+MOVE_R
+MARK
+MOVE_R
+MOVE_R
+MOVE_R
+# back left a bit
+RP 2 3
+MOVE_L
+MOVE_L
+# go down toward middle
+CWF
+BJPI
+MOVE_F
+MOVE_F
+MOVE_F
+MOVE_L
+MOVE_L
+MOVE_L
+MOVE_L
+MOVE_L
+# attempt to solve puzzle (digit)
+MARK

@@ -1,0 +1,10 @@
+# Example brain file for Michael (minimal)
+# Move forward twice, mark, push, check left and do a cautious jump
+MOVE_F
+MOVE_F
+MARK
+PUSH
+CWL
+CJPI
+POP
+BACKTRACK

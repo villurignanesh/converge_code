@@ -1,0 +1,13 @@
+# Example brain file for Michael (one command per line)
+PUSH
+MOVE_R
+MARK
+CWR
+CJPI
+PUSH
+MOVE_F
+PEEK
+RP 2 2
+MOVE_L
+MOVE_F
+# end

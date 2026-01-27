@@ -1,0 +1,14 @@
+# Example brain for Michael (very small)
+# Move right twice, mark, push position, check right, and if there is itch jump cautiously
+MOVE_R
+MOVE_R
+MARK
+PUSH
+CWR
+CJPI
+MOVE_L
+POP
+BACKTRACK
+RP 2 2
+MOVE_R
+MOVE_L

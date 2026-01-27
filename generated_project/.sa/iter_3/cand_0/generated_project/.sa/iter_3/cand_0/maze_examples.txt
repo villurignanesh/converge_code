@@ -1,0 +1,12 @@
+# A tiny example maze (not used heavily by the minimal demo)
+# Legend:
+# '#' wall
+# '.' free
+# 'E' entry
+########
+#......#
+#..B...#
+#......#
+#..P...#
+#E.....#
+########

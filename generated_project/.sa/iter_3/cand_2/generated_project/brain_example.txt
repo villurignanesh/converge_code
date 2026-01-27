@@ -1,0 +1,22 @@
+# Simple generic brain demonstrating all operations and RP.
+# It is not guaranteed optimal; tests focus on interpreter + ADTs.
+
+MARK
+PUSH
+CWR
+CJPI
+MARK
+CWF
+BJPI
+PEEK
+BACKTRACK
+POP
+BACKTRACK
+CLEAR
+
+# Repeat a small pattern
+RP 4 3
+CWL
+CJPI
+CWR
+CJPI

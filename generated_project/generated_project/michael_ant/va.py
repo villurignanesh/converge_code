@@ -1,175 +1,161 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import Enum
-from typing import Dict, Optional, Set, Tuple
+from typing import Dict, List, Optional, Tuple
 
 from .maze import Maze
-from .stack import Position, Stack, StackEmptyError, StackFullError
+from .stack import MemoryStack
 
 
-class Direction(str, Enum):
-    L = "L"
-    R = "R"
-    F = "F"
-    B = "B"
+Position = Tuple[int, int]
 
 
-DIR_DELTAS = {
-    Direction.F: (1, 0),
-    Direction.B: (-1, 0),
-    Direction.L: (0, -1),
-    Direction.R: (0, 1),
+_DIRS: Dict[str, Position] = {
+    "F": (1, 0),
+    "B": (-1, 0),
+    "L": (0, -1),
+    "R": (0, 1),
 }
 
 
 @dataclass
-class ItchState:
-    direction: Optional[Direction] = None
-    distance: int = 0  # x in spec
-
-    def clear(self) -> None:
-        self.direction = None
-        self.distance = 0
-
-
 class VirtualAnt:
-    """Virtual Ant ADT implementing all actions."""
+    """VA ADT implementing all required actions."""
 
-    def __init__(self, maze: Maze, max_stack_size: int):
-        self.maze = maze
-        self.pos = Position(maze.entry.x, maze.entry.y)
-        self.memory: Stack[Position] = Stack(max_stack_size)
+    maze: Maze
+    memory: MemoryStack
 
-        self.pheromone: Set[Tuple[int, int]] = set()
-        self.itch = ItchState()
-
-        self.last_retrieved: Optional[Position] = None  # from POP/PEEK
-
-        self.books_found = 0
-        self.books_available = 0
-        self.puzzles_solved = 0
+    def __post_init__(self) -> None:
+        self.x, self.y = self.maze.find_entry()
+        self.steps = 0
+        self.books = 0
         self.points = 0
-        self.solved_puzzles: Set[Tuple[int, int]] = set()
+        self._last_itch_dir: Optional[str] = None
+        self._last_itch_x: int = 0
+        self._retrieved_pos: Optional[Position] = None
 
-    # --- helpers ---
-    def _try_move_to(self, x: int, y: int) -> bool:
-        if self.maze.is_wall(x, y):
+    # --- Helpers ---
+    def _try_move(self, dx: int, dy: int) -> bool:
+        nx, ny = self.x + dx, self.y + dy
+        if self.maze.is_wall(nx, ny):
             return False
-        self.pos = Position(x, y)
-        self._on_enter_tile()
+        self.x, self.y = nx, ny
+        self._on_enter_cell()
         return True
 
-    def _on_enter_tile(self) -> None:
-        ch = self.maze.tile(self.pos.x, self.pos.y)
+    def _on_enter_cell(self) -> None:
+        ch = self.maze.cell(self.x, self.y)
         if ch == "B":
-            self.books_found += 1
-            self.books_available += 1
-            # remove book from maze so it can't be collected twice
-            self.maze.grid[self.pos.x][self.pos.y] = " "
-        elif ch.isdigit() and ch != "0":
-            key = (self.pos.x, self.pos.y)
-            if key not in self.solved_puzzles and self.books_available > 0:
-                self.books_available -= 1
-                self.solved_puzzles.add(key)
-                self.puzzles_solved += 1
+            self.books += 1
+            self.maze.set_cell(self.x, self.y, " ")
+        elif ch.isdigit():
+            # puzzle: can solve only if have a book
+            if self.books > 0:
+                self.books -= 1
                 self.points += int(ch)
-                # keep digit in maze (visual), but mark solved in set
+                self.maze.set_cell(self.x, self.y, " ")
 
-    def _scan(self, direction: Direction) -> int:
-        dx, dy = DIR_DELTAS[direction]
-        x, y = self.pos.x, self.pos.y
+    def _cw(self, dir_key: str) -> int:
+        dx, dy = _DIRS[dir_key]
         count = 0
+        cx, cy = self.x, self.y
         while True:
-            nx, ny = x + dx, y + dy
+            nx, ny = cx + dx, cy + dy
             if self.maze.is_wall(nx, ny):
                 break
-            if (nx, ny) in self.pheromone:
+            if self.maze.has_pheromone(nx, ny):
                 break
             count += 1
-            x, y = nx, ny
+            cx, cy = nx, ny
+        if count > 0:
+            self._last_itch_dir = dir_key
+            self._last_itch_x = count
+        else:
+            # no itch
+            self._last_itch_dir = None
+            self._last_itch_x = 0
         return count
 
-    # --- actions ---
+    def _jump(self, dist: int) -> bool:
+        if not self._last_itch_dir or dist <= 0:
+            # still clears itch per spec after jump attempt
+            self._last_itch_dir = None
+            self._last_itch_x = 0
+            return False
+        dx, dy = _DIRS[self._last_itch_dir]
+        moved = False
+        for _ in range(dist):
+            if not self._try_move(dx, dy):
+                break
+            moved = True
+        # stop corresponding itch
+        self._last_itch_dir = None
+        self._last_itch_x = 0
+        return moved
+
+    # --- Actions ---
     def MARK(self) -> None:
-        self.pheromone.add((self.pos.x, self.pos.y))
+        self.maze.mark_pheromone(self.x, self.y)
 
     def MOVE_F(self) -> None:
-        self._try_move_to(self.pos.x + 1, self.pos.y)
+        self._try_move(*_DIRS["F"])
 
     def MOVE_B(self) -> None:
-        self._try_move_to(self.pos.x - 1, self.pos.y)
+        self._try_move(*_DIRS["B"])
 
     def MOVE_L(self) -> None:
-        self._try_move_to(self.pos.x, self.pos.y - 1)
+        self._try_move(*_DIRS["L"])
 
     def MOVE_R(self) -> None:
-        self._try_move_to(self.pos.x, self.pos.y + 1)
+        self._try_move(*_DIRS["R"])
 
-    def CWL(self) -> None:
-        d = Direction.L
-        self.itch.direction = d
-        self.itch.distance = self._scan(d)
+    def CWL(self) -> int:
+        return self._cw("L")
 
-    def CWR(self) -> None:
-        d = Direction.R
-        self.itch.direction = d
-        self.itch.distance = self._scan(d)
+    def CWR(self) -> int:
+        return self._cw("R")
 
-    def CWF(self) -> None:
-        d = Direction.F
-        self.itch.direction = d
-        self.itch.distance = self._scan(d)
+    def CWF(self) -> int:
+        return self._cw("F")
 
-    def CWB(self) -> None:
-        d = Direction.B
-        self.itch.direction = d
-        self.itch.distance = self._scan(d)
+    def CWB(self) -> int:
+        return self._cw("B")
 
-    def PUSH(self) -> None:
-        self.memory.push(Position(self.pos.x, self.pos.y))
+    def PUSH(self) -> bool:
+        return self.memory.push((self.x, self.y))
 
-    def POP(self) -> None:
-        self.last_retrieved = self.memory.pop()
+    def POP(self) -> Optional[Position]:
+        pos = self.memory.pop()
+        self._retrieved_pos = pos
+        return pos
 
-    def PEEK(self) -> None:
-        self.last_retrieved = self.memory.peek()
+    def PEEK(self) -> Optional[Position]:
+        pos = self.memory.peek()
+        self._retrieved_pos = pos
+        return pos
 
     def CLEAR(self) -> None:
         self.memory.clear()
-        self.last_retrieved = None
 
     def BJPI(self) -> None:
-        if self.itch.direction is None:
+        # jump x positions along last itch direction
+        dist = self._last_itch_x
+        if dist <= 0:
+            # still clears itch
+            self._last_itch_dir = None
+            self._last_itch_x = 0
             return
-        d = self.itch.direction
-        dist = self.itch.distance
-        dx, dy = DIR_DELTAS[d]
-        # If dist==0 => no move
-        if dist > 0:
-            self._try_move_to(self.pos.x + dx * dist, self.pos.y + dy * dist)
-        self.itch.clear()
+        self._jump(dist)
 
     def CJPI(self) -> None:
-        if self.itch.direction is None:
-            return
-        d = self.itch.direction
-        dx, dy = DIR_DELTAS[d]
-        self._try_move_to(self.pos.x + dx, self.pos.y + dy)
-        self.itch.clear()
+        # jump 1 position along last itch direction
+        self._jump(1)
 
     def BACKTRACK(self) -> None:
-        if self.last_retrieved is None:
+        if self._retrieved_pos is None:
             return
-        # Move directly (teleport) to retrieved position if not a wall
-        if not self.maze.is_wall(self.last_retrieved.x, self.last_retrieved.y):
-            self.pos = Position(self.last_retrieved.x, self.last_retrieved.y)
-            self._on_enter_tile()
-
-    def stats(self) -> Dict[str, int]:
-        return {
-            "books_found": self.books_found,
-            "puzzles_solved": self.puzzles_solved,
-            "points": self.points,
-            "books_available": self.books_available,
-        }
+        tx, ty = self._retrieved_pos
+        if self.maze.is_wall(tx, ty):
+            return
+        self.x, self.y = tx, ty
+        self._on_enter_cell()

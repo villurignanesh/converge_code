@@ -1,0 +1,17 @@
+# Example brain for Michael (the curious ant)
+# Simple sequence using sensing, jumps, stack and repeats
+MOVE_R
+MOVE_R
+MOVE_R
+MARK
+PUSH
+CWL
+BJPI
+MOVE_F
+MOVE_R
+PUSH
+POP
+BACKTRACK
+RP 2 3
+MOVE_L
+MOVE_B

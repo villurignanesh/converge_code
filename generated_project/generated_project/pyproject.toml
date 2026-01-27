@@ -3,11 +3,17 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "virtual_ant"
+name = "michael-ant"
 version = "0.1.0"
 description = "Michael: The Curious Ant (ESE 124 course project)"
 requires-python = ">=3.10"
 
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
 [tool.pytest.ini_options]
 addopts = "-q"
-pythonpath = ["."]
+pythonpath = ["src"]

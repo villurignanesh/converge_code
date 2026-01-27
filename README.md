@@ -57,9 +57,11 @@ Outputs:
 
 Running again with the same `--out` will **overwrite files with the same paths**.
 
-## Validation (run-only)
+## Validation (run + preflight)
 
-ConvergeCode validates by **executing the generated project only** (no compile-only checks by default).
+ConvergeCode validates by **executing the generated project** and now includes a lightweight preflight:
+- Compiles the validation file (`python -m py_compile`) to catch malformed test files early.
+- If the validation file imports `michael_ant`/`virtual_ant`, it does a quick import check with discovered `**/src` paths on `sys.path`.
 
 - The model must include a `run_command` string in its JSON plan (executed inside `--out`).
 - Or you can override with `--run-cmd`.
@@ -86,6 +88,28 @@ Flags:
 - `--no-validation-plan` disables the draft/consent step
 - `--accept-validation` skips the prompt (auto-accepts the draft)
 - `--no-overwrite-validation` keeps your accepted validation files unchanged during iterations
+
+## Simulated annealing (generation selection)
+
+Enable multiple candidate generations per iteration and select with simulated annealing:
+
+```bash
+PYTHONPATH=src python -m convergecode src/124_project.txt \
+  --out generated_project \
+  --run-cmd "python -m pytest -q" \
+  --sa-candidates 3 \
+  --sa-temp 1.0 \
+  --sa-alpha 0.85 \
+  --sa-min-temp 0.01
+```
+
+Flags:
+- `--sa-candidates` number of candidate plans per iteration (default: 3)
+- `--sa-temp` initial temperature
+- `--sa-alpha` cooling rate per iteration
+- `--sa-min-temp` minimum temperature
+- `--sa-full-validation` runs full validation per candidate (default)
+- `--sa-preflight-only` uses preflight checks for faster selection
 
 ## Tracing / interpretability
 

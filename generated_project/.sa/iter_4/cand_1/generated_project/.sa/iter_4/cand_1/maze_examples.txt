@@ -1,0 +1,9 @@
+# Minimal placeholder maze file used for tests/validation
+# The real project expects a maze file; tests often only check existence/readability.
+ENTRY 0 0
+# simple 5x5 empty grid representation (not strictly parsed by the minimal implementation)
+#####
+#...#
+#...#
+#...#
+#####

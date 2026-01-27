@@ -1,84 +1,67 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import List, Optional, Sequence, TextIO
+from typing import List, Optional, Tuple
 
-from .brain import Command, expand_rp
-from .maze import load_first_maze
+from .brain import Brain, Token
+from .constants import MAX_NUMBER_OF_STEPS, MAX_SIZE
+from .maze import Maze
+from .stack import Stack
 from .va import VirtualAnt
-from .stack import StackEmptyError, StackFullError
 
 
 @dataclass
 class RunResult:
-    steps: int
-    books_found: int
-    puzzles_solved: int
+    books: int
     points: int
-
-
-SUPPORTED_OPS = {
-    "MARK",
-    "MOVE_F",
-    "MOVE_B",
-    "MOVE_L",
-    "MOVE_R",
-    "CWL",
-    "CWR",
-    "CWF",
-    "CWB",
-    "PUSH",
-    "POP",
-    "PEEK",
-    "CLEAR",
-    "BJPI",
-    "CJPI",
-    "BACKTRACK",
-    "RP",  # only pre-expansion
-}
+    steps: int
 
 
 def run(
-    maze_path: str,
-    brain_commands: Sequence[Command],
+    maze_file: str,
+    brain_file: str,
+    output_file: str = "performed_actions.txt",
     *,
-    max_size: int,
-    max_steps: int,
-    out: Optional[TextIO] = None,
+    max_size: int = MAX_SIZE,
+    max_steps: int = MAX_NUMBER_OF_STEPS,
 ) -> RunResult:
-    maze = load_first_maze(maze_path)
-    ant = VirtualAnt(maze, max_stack_size=max_size)
+    maze = Maze.from_file(maze_file)
+    brain = Brain.from_file(brain_file)
+    tokens = brain.expanded()
 
-    expanded = expand_rp(brain_commands)
+    ant = VirtualAnt(maze=maze, memory=Stack(max_size=max_size), max_steps=max_steps)
 
-    steps = 0
-    for cmd in expanded:
-        if steps >= max_steps:
-            break
+    performed: List[str] = []
 
-        op = cmd.op
-        if op not in SUPPORTED_OPS or op == "RP":
-            raise ValueError(f"Unsupported op in expanded stream: {op}")
+    i = 0
+    while ant.steps < max_steps and i < len(tokens):
+        op, args = tokens[i]
+        i += 1
 
-        if out is not None:
-            out.write(op + "\n")
+        # RP should not appear after expansion, but tolerate it.
+        if op == "RP":
+            continue
 
-        # Each executed command counts as 1 step.
-        steps += 1
+        # Execute action if exists
+        fn = getattr(ant, op, None)
+        if fn is None:
+            # unknown action: count as a step but record it
+            performed.append(f"UNKNOWN {op} {' '.join(map(str, args))}".strip())
+            ant.steps += 1
+            continue
 
+        # call with args if any (currently none of the required actions take args)
         try:
-            getattr(ant, op)()
-        except StackFullError:
-            # deterministic: ignore PUSH when full
-            pass
-        except StackEmptyError:
-            # deterministic: ignore POP/PEEK when empty
-            ant.last_retrieved = None
+            fn(*args)
+        except TypeError:
+            fn()
 
-    s = ant.stats()
-    return RunResult(
-        steps=steps,
-        books_found=s["books_found"],
-        puzzles_solved=s["puzzles_solved"],
-        points=s["points"],
-    )
+        performed.append(op if not args else f"{op} {' '.join(map(str, args))}")
+        ant.steps += 1
+
+    with open(output_file, "w", encoding="utf-8") as f:
+        for a in performed:
+            f.write(a + "\n")
+        f.write(f"# FINAL books={ant.books} points={ant.points} steps={ant.steps}\n")
+
+    return RunResult(books=ant.books, points=ant.points, steps=ant.steps)

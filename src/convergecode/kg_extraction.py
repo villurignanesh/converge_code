@@ -13,13 +13,13 @@ import argparse
 import json
 import os
 import re
-import urllib.error
-import urllib.request
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
+from convergecode.models.openai_chat import OpenAIChatModel, _extract_json_payload
+from convergecode.prompts import render_prompt
 from convergecode.utils.env import load_env_file
 
 
@@ -90,64 +90,28 @@ def _slugify(text: str) -> str:
     return text or "node"
 
 
-def _extract_json_payload(raw_text: str) -> dict[str, object]:
-    raw_text = raw_text.strip()
-    try:
-        return json.loads(raw_text)
-    except json.JSONDecodeError:
-        start = raw_text.find("{")
-        end = raw_text.rfind("}")
-        if start == -1 or end == -1 or end <= start:
-            raise ValueError("LLM response did not contain valid JSON.")
-        return json.loads(raw_text[start : end + 1])
-
-
-def _chat_completions(payload: dict[str, object], api_key: str, base_url: str) -> dict[str, object]:
-    data = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(
-        f"{base_url.rstrip('/')}/chat/completions",
-        data=data,
-        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            body = resp.read().decode("utf-8")
-    except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="ignore")
-        raise RuntimeError(f"LLM request failed: {exc.code} {exc.reason} - {detail}") from exc
-    except urllib.error.URLError as exc:
-        raise RuntimeError(f"LLM request failed: {exc}") from exc
-    return json.loads(body)
+def _chat_completion_content(
+    messages: list[dict[str, str]],
+    model: str,
+    api_key: str,
+    base_url: str,
+) -> str:
+    client = OpenAIChatModel(model_name=model, api_key=api_key, base_url=base_url)
+    response = client.query(messages)
+    return response["content"]
 
 
 def extract_clusters_with_llm(text: str, model: str, api_key: str, base_url: str) -> dict[str, object]:
-    prompt = (
-        "You are clustering a software engineering project description into four buckets. "
-        "Return ONLY valid JSON with this schema:\n"
-        "{\n"
-        '  "structure": ["..."],\n'
-        '  "requirements": ["..."],\n'
-        '  "constraints_assumptions": ["..."],\n'
-        '  "process_artifacts": ["..."]\n'
-        "}\n\n"
-        "Rules:\n"
-        "- Keep entries short (phrases, not full sentences).\n"
-        "- Structure = modules/subsystems + interfaces/flows.\n"
-        "- Requirements = functional + non-functional.\n"
-        "- Constraints/Assumptions = limits, rules, dependencies, implied constraints.\n"
-        "- Process/Artifacts = files, build/run steps, tools, datasets, logs.\n"
-        "- Do NOT invent content; ground all items in the text.\n\n"
-        "Project description:\n"
-        f"{text}\n"
+    prompt = render_prompt("kg_extraction", "clusters_user", text=text)
+    content = _chat_completion_content(
+        [
+            {"role": "system", "content": render_prompt("kg_extraction", "clusters_system")},
+            {"role": "user", "content": prompt},
+        ],
+        model,
+        api_key,
+        base_url,
     )
-    payload = {
-        "model": model,
-        "messages": [{"role": "system", "content": "Return JSON only."}, {"role": "user", "content": prompt}],
-        "temperature": 0.3,
-    }
-    response = _chat_completions(payload, api_key, base_url)
-    content = response["choices"][0]["message"]["content"]
     return _extract_json_payload(content)
 
 
@@ -159,57 +123,21 @@ def extract_kg_with_llm(text: str, clusters: dict[str, object], model: str, api_
         f"Constraints/Assumptions:\n- " + "\n- ".join(clusters.get("constraints_assumptions", [])) + "\n"
         f"Process/Artifacts:\n- " + "\n- ".join(clusters.get("process_artifacts", [])) + "\n"
     )
-    prompt = (
-        "You are generating a very detailed knowledge graph based on the project description.\n"
-        "Do NOT invent entities or relationships.\n\n"
-        "Return ONLY valid JSON with this schema:\n"
-        "{\n"
-        '  "nodes": [\n'
-        "    {\n"
-        '      "id": "N1",\n'
-        '      "label": "...",\n'
-        '      "type": "Module|Requirement|Constraint|Artifact|System|Interface|Assumption|Other",\n'
-        '      "attributes": {\n'
-        '        "kind": "driver|constraint|assumption|functional|non-functional|structural|other",\n'
-        '        "notes": "optional short clarification"\n'
-        "      }\n"
-        "    }\n"
-        "  ],\n"
-        '  "edges": [\n'
-        "    {\n"
-        '      "source": "N1",\n'
-        '      "target": "N2",\n'
-        '      "type": "implements|satisfies|constrains|communicates_with|depends_on|realized_by",\n'
-        '      "strength": "hard|soft",\n'
-        '      "evidence": "short quote or faithful paraphrase from the text"\n'
-        "    }\n"
-        "  ]\n"
-        "}\n\n"
-        "Rules:\n"
-        "- Architecture-first: modules/subsystems and their connections are primary.\n"
-        "- Use Module and Requirement as first-class node types.\n"
-        "- Capture explicit entities directly stated in the text.\n"
-        "- Capture implicit requirements or constraints ONLY when strongly implied.\n"
-        "- strength=hard for structural, requirement, or constraint relations; soft for inferred or semantic relations.\n"
-        "- Keep nodes coarse-grained; avoid low-level implementation details.\n"
-        "- Do NOT add entities, attributes, or relationships not grounded in the description.\n\n"
-        "Clustered architectural view:\n"
-        f"{cluster_block}\n"
-        "Project description:\n"
-        f"{text}\n"
+    prompt = render_prompt("kg_extraction", "kg_user", text=text, cluster_block=cluster_block)
+    content = _chat_completion_content(
+        [
+            {"role": "system", "content": render_prompt("kg_extraction", "kg_system")},
+            {"role": "user", "content": prompt},
+        ],
+        model,
+        api_key,
+        base_url,
     )
-    payload = {
-        "model": model,
-        "messages": [{"role": "system", "content": "Return JSON only."}, {"role": "user", "content": prompt}],
-        "temperature": 0.1,
-    }
-    response = _chat_completions(payload, api_key, base_url)
-    content = response["choices"][0]["message"]["content"]
     return _extract_json_payload(content)
 
 
 def build_kg(text: str) -> dict[str, object]:
-    llm_model = os.getenv("LLM_MODEL", "gpt-5.2")
+    llm_model = os.getenv("LLM_MODEL", "gpt-5-mini")
     llm_base_url = os.getenv("LLM_BASE_URL", "https://api.openai.com/v1")
     llm_api_key = os.getenv("OPENAI_API_KEY", "")
     if not llm_api_key:

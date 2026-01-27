@@ -1,0 +1,8 @@
+# Simple maze example. Use 'E' as entry, '#' walls, '.' empty, 'B' book, digits puzzles.
+#######
+#B...B#
+#.#.#.#
+#..2..#
+#.#.#.#
+#B.E.B#
+#######

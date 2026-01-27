@@ -2,719 +2,942 @@
   "nodes": [
     {
       "id": "N1",
-      "label": "Virtual Ant program (Michael: The Curious Ant)",
-      "type": "System",
+      "label": "VA ADT",
+      "type": "Module",
       "attributes": {
-        "kind": "structural",
-        "notes": "Program that traverses a labyrinth using an action sequence ('brain')"
+        "kind": "functional",
+        "notes": "Abstract Data Type implementing ant actions (Michael)"
       }
     },
     {
       "id": "N2",
-      "label": "VA ADT (Virtual Ant)",
+      "label": "Memory ADT (stack)",
       "type": "Module",
       "attributes": {
         "kind": "structural",
-        "notes": "Abstract Data Type implementing all ant actions"
+        "notes": "stack with pop, push, peek, clear, empty, full; stores positions"
       }
     },
     {
       "id": "N3",
-      "label": "Memory stack ADT",
+      "label": "Maze loader/parser",
       "type": "Module",
       "attributes": {
-        "kind": "structural",
-        "notes": "Stack-based memory for the ant"
+        "kind": "functional",
+        "notes": "reads labyrinth from file and provides maze to executor"
       }
     },
     {
       "id": "N4",
-      "label": "Maze loader (read labyrinth from file)",
+      "label": "Brain (action) interpreter",
       "type": "Module",
       "attributes": {
-        "kind": "functional"
+        "kind": "functional",
+        "notes": "reads and interprets actions from the brain input file"
       }
     },
     {
       "id": "N5",
-      "label": "Brain/action interpreter (read action sequence from input file)",
+      "label": "Main executor",
       "type": "Module",
       "attributes": {
         "kind": "functional",
-        "notes": "Reads and executes the sequence of actions describing Michael's intelligence"
+        "notes": "coordinates execution loop, enforces step limits, prints stats"
       }
     },
     {
       "id": "N6",
-      "label": "Output writer (executed actions + final stats)",
-      "type": "Module",
+      "label": "Maze file input interface",
+      "type": "Interface",
       "attributes": {
-        "kind": "functional",
-        "notes": "Writes executed action sequence to output file and prints final stats"
+        "kind": "other",
+        "notes": "interface for loading maze files"
       }
     },
     {
       "id": "N7",
-      "label": "RP n t repeat control flow",
-      "type": "Module",
+      "label": "Brain file input interface",
+      "type": "Interface",
       "attributes": {
-        "kind": "functional",
-        "notes": "Repeats the next n actions for t times"
+        "kind": "other",
+        "notes": "interface for loading brain/action files"
       }
     },
     {
       "id": "N8",
-      "label": "Backtrack flow (POP/PEEK -> BACKTRACK)",
+      "label": "Output file writer",
       "type": "Module",
       "attributes": {
         "kind": "functional",
-        "notes": "Backtracks to a position retrieved from memory"
+        "notes": "writes performed actions and final stats to output file"
       }
     },
     {
       "id": "N9",
-      "label": "Implement ant actions: MARK, MOVE_F, MOVE_B, MOVE_L, MOVE_R",
-      "type": "Requirement",
+      "label": "Action execution flow",
+      "type": "Module",
       "attributes": {
-        "kind": "functional"
+        "kind": "structural",
+        "notes": "read brain -> execute actions -> update state"
       }
     },
     {
       "id": "N10",
-      "label": "Implement checks: CWL, CWR, CWF, CWB (pheromone-free until wall)",
-      "type": "Requirement",
+      "label": "Stack-memory interface",
+      "type": "Interface",
       "attributes": {
-        "kind": "functional"
+        "kind": "other",
+        "notes": "push/pop/peek/clear interaction between VA and Memory ADT"
       }
     },
     {
       "id": "N11",
-      "label": "Implement memory ops: PUSH, POP, PEEK, CLEAR, empty, full",
-      "type": "Requirement",
+      "label": "Virtual_Ant_System",
+      "type": "System",
       "attributes": {
-        "kind": "functional"
+        "kind": "other",
+        "notes": "overall program/system implementing the project"
       }
     },
     {
       "id": "N12",
-      "label": "Implement jumps: BJPI and CJPI (based on last itch direction/x)",
+      "label": "Implement python program",
       "type": "Requirement",
       "attributes": {
-        "kind": "functional"
+        "kind": "driver",
+        "notes": "project description requests a python program (C solution also provided)"
       }
     },
     {
       "id": "N13",
-      "label": "Implement BACKTRACK to retrieved position",
+      "label": "Support movement (MOVE_F, MOVE_B, MOVE_L, MOVE_R)",
       "type": "Requirement",
       "attributes": {
-        "kind": "functional"
+        "kind": "functional",
+        "notes": "ant must move forward/back/left/right by one"
       }
     },
     {
       "id": "N14",
-      "label": "Support RP n t repeating next n actions t times",
+      "label": "Support MARK",
       "type": "Requirement",
       "attributes": {
-        "kind": "functional"
+        "kind": "functional",
+        "notes": "MARK places a pheromone at current position"
       }
     },
     {
       "id": "N15",
-      "label": "Read labyrinth (maze) from file",
+      "label": "Support sensing (CWL, CWR, CWF, CWB)",
       "type": "Requirement",
       "attributes": {
-        "kind": "functional"
+        "kind": "functional",
+        "notes": "checks if next locations in directions until wall are pheromone-free"
       }
     },
     {
       "id": "N16",
-      "label": "Read action sequence (brain) from input file",
+      "label": "Support memory ops (PUSH, POP, PEEK, CLEAR)",
       "type": "Requirement",
       "attributes": {
-        "kind": "functional"
+        "kind": "functional",
+        "notes": "stack operations for ant memory"
       }
     },
     {
       "id": "N17",
-      "label": "Write executed action sequence to output file",
+      "label": "Support jumps (BJPI, CJPI)",
       "type": "Requirement",
       "attributes": {
-        "kind": "functional"
+        "kind": "functional",
+        "notes": "itch-based jumps: BJPI uses itch-distance x, CJPI jumps one"
       }
     },
     {
       "id": "N18",
-      "label": "Collect points by solving puzzles (requires finding a book first)",
+      "label": "Support BACKTRACK",
       "type": "Requirement",
       "attributes": {
-        "kind": "functional"
+        "kind": "functional",
+        "notes": "move to position retrieved from memory (POP/PEEK)"
       }
     },
     {
       "id": "N19",
-      "label": "Enforce MAX_NUMBER_OF_STEPS limit",
+      "label": "Support RP n t (repeat)",
       "type": "Requirement",
       "attributes": {
-        "kind": "constraint"
+        "kind": "functional",
+        "notes": "repeat the next n actions t times"
       }
     },
     {
       "id": "N20",
-      "label": "Use ADTs for VA and memory",
+      "label": "Store stack elements as (x,y)",
       "type": "Requirement",
       "attributes": {
-        "kind": "structural"
+        "kind": "structural",
+        "notes": "each stack element stores integer coordinates x,y"
       }
     },
     {
       "id": "N21",
-      "label": "Stack size limited by MAX_SIZE",
-      "type": "Constraint",
+      "label": "Traverse maze and collect books",
+      "type": "Requirement",
       "attributes": {
-        "kind": "constraint"
+        "kind": "functional",
+        "notes": "find books and collect for solving puzzles"
       }
     },
     {
       "id": "N22",
-      "label": "Max executed steps limited by MAX_NUMBER_OF_STEPS",
-      "type": "Constraint",
+      "label": "Solve puzzles only after finding a book",
+      "type": "Requirement",
       "attributes": {
-        "kind": "constraint"
+        "kind": "functional",
+        "notes": "each puzzle requires a previously found book"
       }
     },
     {
       "id": "N23",
-      "label": "Stack elements store position pairs (x,y)",
-      "type": "Constraint",
+      "label": "Read labyrinth from file",
+      "type": "Requirement",
       "attributes": {
-        "kind": "constraint"
+        "kind": "functional",
+        "notes": "maze data sourced from file"
       }
     },
     {
       "id": "N24",
-      "label": "Ant does not know coordinates; accurate position not displayed to Michael",
-      "type": "Constraint",
+      "label": "Read brain (actions) from input file",
+      "type": "Requirement",
       "attributes": {
-        "kind": "assumption"
+        "kind": "functional",
+        "notes": "brain file describes sequence of actions"
       }
     },
     {
       "id": "N25",
-      "label": "MOVE_F/B/L/R coordinate deltas: (+1,0)/(-1,0)/(0,-1)/(0,+1)",
-      "type": "Constraint",
+      "label": "Write performed actions to output file",
+      "type": "Requirement",
       "attributes": {
-        "kind": "constraint"
+        "kind": "functional",
+        "notes": "log actions and stats to an output file"
       }
     },
     {
       "id": "N26",
-      "label": "CWL/CWR/CWF/CWB scan until wall; itch only if at least one free location",
-      "type": "Constraint",
+      "label": "Enforce MAX_NUMBER_OF_STEPS limit",
+      "type": "Requirement",
       "attributes": {
-        "kind": "constraint"
+        "kind": "constraint",
+        "notes": "execution stops at MAX_NUMBER_OF_STEPS"
       }
     },
     {
       "id": "N27",
-      "label": "BJPI jump length x determined by preceding CW* result; x=0 => no move",
-      "type": "Constraint",
+      "label": "Provide ADT implementations for VA and memory",
+      "type": "Requirement",
       "attributes": {
-        "kind": "constraint"
+        "kind": "structural",
+        "notes": "program must use ADT VA and ADT for memory"
       }
     },
     {
       "id": "N28",
-      "label": "CJPI jumps exactly one position in last-itched direction",
-      "type": "Constraint",
+      "label": "Output final stats (books, points, steps)",
+      "type": "Requirement",
       "attributes": {
-        "kind": "constraint"
+        "kind": "functional",
+        "notes": "print final experiment stats"
       }
     },
     {
       "id": "N29",
-      "label": "BJPI/CJPI stop corresponding itch",
-      "type": "Constraint",
+      "label": "Action execution flow requirement",
+      "type": "Requirement",
       "attributes": {
-        "kind": "constraint"
+        "kind": "functional",
+        "notes": "read brain -> execute -> update state"
       }
     },
     {
       "id": "N30",
-      "label": "Books required before each puzzle; one book per puzzle",
+      "label": "Maze has one entry",
       "type": "Constraint",
       "attributes": {
-        "kind": "constraint"
+        "kind": "constraint",
+        "notes": "labyrinth has a single entry point"
       }
     },
     {
       "id": "N31",
-      "label": "Books on outer corridors; puzzles toward middle",
-      "type": "Assumption",
+      "label": "Books on outer corridors",
+      "type": "Constraint",
       "attributes": {
-        "kind": "assumption"
+        "kind": "constraint",
+        "notes": "books are placed on outer corridors"
       }
     },
     {
       "id": "N32",
-      "label": "Labyrinth has one entry; ant enters via entry",
+      "label": "Puzzles toward maze center",
       "type": "Constraint",
       "attributes": {
-        "kind": "constraint"
+        "kind": "constraint",
+        "notes": "puzzles located towards the middle of maze"
       }
     },
     {
       "id": "N33",
-      "label": "Program loads first maze from the maze file",
-      "type": "Constraint",
+      "label": "Ant cannot access exact coordinates",
+      "type": "Assumption",
       "attributes": {
-        "kind": "constraint",
-        "notes": "Implementation note from provided C solution description"
+        "kind": "assumption",
+        "notes": "Michael does not know its current or previous coordinates"
       }
     },
     {
       "id": "N34",
-      "label": "main.c",
-      "type": "Artifact",
+      "label": "Stack elements store integer x,y (constraint)",
+      "type": "Constraint",
       "attributes": {
-        "kind": "other"
+        "kind": "constraint",
+        "notes": "positions indicated by integer x,y"
       }
     },
     {
       "id": "N35",
-      "label": "va.h / va.c",
-      "type": "Artifact",
+      "label": "Stack size limited by MAX_SIZE",
+      "type": "Constraint",
       "attributes": {
-        "kind": "other"
+        "kind": "constraint",
+        "notes": "memory stack has maximum size MAX_SIZE"
       }
     },
     {
       "id": "N36",
-      "label": "stack.h / stack.c",
-      "type": "Artifact",
+      "label": "Step limit MAX_NUMBER_OF_STEPS",
+      "type": "Constraint",
       "attributes": {
-        "kind": "other"
+        "kind": "constraint",
+        "notes": "global step execution limit"
       }
     },
     {
       "id": "N37",
-      "label": "brain_example.txt",
-      "type": "Artifact",
+      "label": "CW*/checks set itch-distance x",
+      "type": "Constraint",
       "attributes": {
-        "kind": "other"
+        "kind": "constraint",
+        "notes": "CWL/CWR/CWF/CWB set itch-distance x to number of free locations"
       }
     },
     {
       "id": "N38",
-      "label": "Maze file: \"maze examples.txt\"",
-      "type": "Artifact",
+      "label": "BJPI/CJPI stop corresponding itch",
+      "type": "Constraint",
       "attributes": {
-        "kind": "other"
+        "kind": "constraint",
+        "notes": "every BJPI/CJPI stops the itch that triggered it"
       }
     },
     {
       "id": "N39",
-      "label": "Brain/action input file",
-      "type": "Artifact",
+      "label": "RP repeats the next n actions t times (semantics)",
+      "type": "Constraint",
       "attributes": {
-        "kind": "other"
+        "kind": "constraint",
+        "notes": "RP semantics: repeat next n actions t times"
       }
     },
     {
       "id": "N40",
-      "label": "Output file (executed actions)",
-      "type": "Artifact",
+      "label": "Brain file represents Michael's intelligence",
+      "type": "Assumption",
       "attributes": {
-        "kind": "other"
+        "kind": "assumption",
+        "notes": "brain file encodes sequence of actions (intelligence)"
       }
     },
     {
       "id": "N41",
-      "label": "Final stats output: books, points, steps",
-      "type": "Artifact",
+      "label": "C solution provided alongside project",
+      "type": "Assumption",
       "attributes": {
-        "kind": "other"
+        "kind": "assumption",
+        "notes": "a C implementation (main.c, va.c, stack.c) is provided"
       }
     },
     {
       "id": "N42",
-      "label": "Build command: gcc -o virtual_ant main.c va.c stack.c",
-      "type": "Artifact",
+      "label": "Program loads the first maze from the maze file",
+      "type": "Constraint",
       "attributes": {
-        "kind": "other"
+        "kind": "constraint",
+        "notes": "program behavior: load first maze from file"
       }
     },
     {
       "id": "N43",
-      "label": "Run command: ./virtual_ant \"maze examples.txt\" brain_example.txt",
+      "label": "brain_example.txt",
       "type": "Artifact",
       "attributes": {
-        "kind": "other"
+        "kind": "other",
+        "notes": "example brain file"
+      }
+    },
+    {
+      "id": "N44",
+      "label": "maze examples.txt",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "other",
+        "notes": "maze file containing example mazes"
+      }
+    },
+    {
+      "id": "N45",
+      "label": "main.c",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "other",
+        "notes": "C main implementation (provided solution)"
+      }
+    },
+    {
+      "id": "N46",
+      "label": "va.c",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "other",
+        "notes": "C implementation of VA ADT"
+      }
+    },
+    {
+      "id": "N47",
+      "label": "stack.c",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "other",
+        "notes": "C implementation of stack ADT"
+      }
+    },
+    {
+      "id": "N48",
+      "label": "va.h",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "other",
+        "notes": "header for VA ADT (artifact)"
+      }
+    },
+    {
+      "id": "N49",
+      "label": "stack.h",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "other",
+        "notes": "header for stack ADT (artifact)"
+      }
+    },
+    {
+      "id": "N50",
+      "label": "build command: gcc -o virtual_ant main.c va.c stack.c",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "other",
+        "notes": "build instruction provided"
+      }
+    },
+    {
+      "id": "N51",
+      "label": "run command: ./virtual_ant \"maze examples.txt\" brain_example.txt",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "other",
+        "notes": "example run command"
+      }
+    },
+    {
+      "id": "N52",
+      "label": "output file (action sequence and stats)",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "other",
+        "notes": "produced output file with actions and final stats"
+      }
+    },
+    {
+      "id": "N53",
+      "label": "Experiment logs (books, points, steps)",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "other",
+        "notes": "records for different MAX_SIZE and MAX_NUMBER_OF_STEPS experiments"
       }
     }
   ],
   "edges": [
     {
-      "source": "N1",
-      "target": "N2",
-      "type": "depends_on",
-      "strength": "hard",
-      "evidence": "Program must use an Abstract Data Type (ADT) VA that implements all the actions of the ant."
-    },
-    {
-      "source": "N1",
-      "target": "N3",
-      "type": "depends_on",
-      "strength": "hard",
-      "evidence": "Program must also create an Abstract Data Type (ADT) for the ant\u2019s memory."
-    },
-    {
-      "source": "N1",
-      "target": "N4",
-      "type": "depends_on",
-      "strength": "hard",
-      "evidence": "The labyrinth to be traversed is read from a file."
-    },
-    {
-      "source": "N1",
+      "source": "N11",
       "target": "N5",
       "type": "depends_on",
       "strength": "hard",
-      "evidence": "You describe the sequence of actions in an input file, which your program reads... before requiring Michael to execute the actions."
+      "evidence": "overall program uses a main executor to run the VA and coordinate modules"
     },
     {
-      "source": "N1",
-      "target": "N6",
-      "type": "depends_on",
-      "strength": "hard",
-      "evidence": "The sequence of actions performed by Michael is written into an output file... prints final stats (books, points, steps)."
-    },
-    {
-      "source": "N5",
-      "target": "N7",
-      "type": "depends_on",
-      "strength": "hard",
-      "evidence": "RP n t \u2013 repeats the n actions following the RP action for t times."
-    },
-    {
-      "source": "N8",
+      "source": "N11",
       "target": "N3",
       "type": "depends_on",
-      "strength": "hard",
-      "evidence": "BACKTRACK \u2013 backtracks to the position that is retrieved from the memory, such as using POP or PEEK."
-    },
-    {
-      "source": "N2",
-      "target": "N9",
-      "type": "implements",
-      "strength": "hard",
-      "evidence": "Michael knows how to perform the following actions: MARK, MOVE_F, MOVE_B, MOVE_L, MOVE_R."
-    },
-    {
-      "source": "N2",
-      "target": "N10",
-      "type": "implements",
-      "strength": "hard",
-      "evidence": "Michael checks... CWL, CWR, CWF, CWB ... until meeting a wall ... pheromone free."
-    },
-    {
-      "source": "N2",
-      "target": "N11",
-      "type": "implements",
-      "strength": "hard",
-      "evidence": "Memory implemented as a stack... operators: pop, push, peek, clear, empty, and full."
-    },
-    {
-      "source": "N2",
-      "target": "N12",
-      "type": "implements",
-      "strength": "hard",
-      "evidence": "BJPI... jump x position along the direction for which Michael felt an itch... CJPI... jump one position along the direction for which Michael felt an itch."
-    },
-    {
-      "source": "N2",
-      "target": "N13",
-      "type": "implements",
-      "strength": "hard",
-      "evidence": "BACKTRACK \u2013 Michael backtracks to the position that is retrieved from the memory."
-    },
-    {
-      "source": "N5",
-      "target": "N14",
-      "type": "implements",
-      "strength": "hard",
-      "evidence": "RP n t \u2013 repeats the n actions following the RP action for t times."
-    },
-    {
-      "source": "N4",
-      "target": "N15",
-      "type": "implements",
       "strength": "hard",
       "evidence": "The labyrinth to be traversed is read from a file."
     },
     {
-      "source": "N5",
-      "target": "N16",
-      "type": "implements",
+      "source": "N11",
+      "target": "N4",
+      "type": "depends_on",
       "strength": "hard",
-      "evidence": "Sequence of actions... in an input file, which your program reads..."
+      "evidence": "the input file is Michael\u2019s brain which the program reads before execution"
+    },
+    {
+      "source": "N11",
+      "target": "N1",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "Your program must use an Abstract Data Type (ADT) VA that implements all the actions of the ant."
+    },
+    {
+      "source": "N11",
+      "target": "N2",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "Your program must also create an Abstract Data Type (ADT) for the ant\u2019s memory."
+    },
+    {
+      "source": "N5",
+      "target": "N3",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "The program loads the first maze from the maze file; executor relies on maze loader"
+    },
+    {
+      "source": "N5",
+      "target": "N4",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "reads actions from the brain file and executes them"
+    },
+    {
+      "source": "N5",
+      "target": "N8",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "the sequence of actions performed by Michael is written into an output file"
+    },
+    {
+      "source": "N4",
+      "target": "N7",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "the brain interpreter reads the brain input file"
+    },
+    {
+      "source": "N3",
+      "target": "N6",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "maze loader/parser reads the labyrinth from a maze file via the maze file interface"
     },
     {
       "source": "N6",
-      "target": "N17",
-      "type": "implements",
+      "target": "N44",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "Run command uses \"maze examples.txt\" as input maze file"
+    },
+    {
+      "source": "N7",
+      "target": "N43",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "example brain file is brain_example.txt"
+    },
+    {
+      "source": "N8",
+      "target": "N52",
+      "type": "realized_by",
       "strength": "hard",
       "evidence": "The sequence of actions performed by Michael is written into an output file."
+    },
+    {
+      "source": "N1",
+      "target": "N13",
+      "type": "implements",
+      "strength": "hard",
+      "evidence": "Michael knows how to perform MOVE_F, MOVE_B, MOVE_L, MOVE_R"
+    },
+    {
+      "source": "N1",
+      "target": "N14",
+      "type": "implements",
+      "strength": "hard",
+      "evidence": "MARK \u2013 the ant marks its current position using pheromone"
+    },
+    {
+      "source": "N1",
+      "target": "N15",
+      "type": "implements",
+      "strength": "hard",
+      "evidence": "CWL/CWR/CWF/CWB checks pheromone-free directions and set itching"
+    },
+    {
+      "source": "N2",
+      "target": "N16",
+      "type": "implements",
+      "strength": "hard",
+      "evidence": "memory implemented as a stack with pop, push, peek, clear"
+    },
+    {
+      "source": "N2",
+      "target": "N20",
+      "type": "implements",
+      "strength": "hard",
+      "evidence": "Each stack element can store the current physical position described as the pair x,y"
+    },
+    {
+      "source": "N10",
+      "target": "N2",
+      "type": "communicates_with",
+      "strength": "hard",
+      "evidence": "PUSH pushes coordinates into Michael\u2019s stack; POP/PEEK retrieve coordinates"
+    },
+    {
+      "source": "N10",
+      "target": "N1",
+      "type": "communicates_with",
+      "strength": "hard",
+      "evidence": "PUSH/POP/PEEK/CLEAR are actions invoked by the ant interacting with memory"
     },
     {
       "source": "N1",
       "target": "N18",
-      "type": "satisfies",
+      "type": "implements",
       "strength": "hard",
-      "evidence": "Michael must traverse a labyrinth (maze) and collect as many points as possible by solving puzzles... must find a book before solving a puzzle."
+      "evidence": "BACKTRACK moves Michael to position retrieved from memory (POP/PEEK)"
     },
     {
       "source": "N1",
+      "target": "N17",
+      "type": "implements",
+      "strength": "hard",
+      "evidence": "BJPI and CJPI jump along the direction for which Michael felt an itch"
+    },
+    {
+      "source": "N4",
       "target": "N19",
-      "type": "satisfies",
+      "type": "implements",
       "strength": "hard",
-      "evidence": "The maximum number of steps that VA can execute it the constant MAX_NUMBER_OF_STEPS."
+      "evidence": "RP n t repeats the n actions following RP for t times \u2014 interpreted by the brain interpreter"
     },
     {
-      "source": "N1",
-      "target": "N20",
-      "type": "satisfies",
+      "source": "N4",
+      "target": "N24",
+      "type": "implements",
       "strength": "hard",
-      "evidence": "Your program must use an Abstract Data Type (ADT) VA... must also create an Abstract Data Type (ADT) for the ant\u2019s memory."
-    },
-    {
-      "source": "N3",
-      "target": "N21",
-      "type": "constrains",
-      "strength": "hard",
-      "evidence": "Memory implemented as a stack of size MAX_SIZE."
-    },
-    {
-      "source": "N1",
-      "target": "N22",
-      "type": "constrains",
-      "strength": "hard",
-      "evidence": "Maximum number of steps... constant MAX_NUMBER_OF_STEPS."
+      "evidence": "the program reads the sequence of actions from an input file (Michael's brain)"
     },
     {
       "source": "N3",
       "target": "N23",
-      "type": "constrains",
+      "type": "implements",
       "strength": "hard",
-      "evidence": "Each stack element can store the current physical position... described as the pair x,y."
+      "evidence": "The labyrinth to be traversed is read from a file."
     },
     {
-      "source": "N2",
-      "target": "N24",
-      "type": "constrains",
-      "strength": "hard",
-      "evidence": "Accurate position is not displayed to Michael... does not know its current position coordinates."
-    },
-    {
-      "source": "N2",
-      "target": "N25",
-      "type": "constrains",
-      "strength": "hard",
-      "evidence": "MOVE_F: (x+1,y); MOVE_B: (x-1,y); MOVE_L: (x,y-1); MOVE_R: (x,y+1)."
-    },
-    {
-      "source": "N2",
+      "source": "N5",
       "target": "N26",
-      "type": "constrains",
+      "type": "implements",
       "strength": "hard",
-      "evidence": "Checks... until meeting a wall... If the locations are free, then Michael feels an itch... Otherwise... does not feel the itch."
+      "evidence": "The maximum number of steps that VA can execute is the constant MAX_NUMBER_OF_STEPS."
     },
     {
-      "source": "N2",
+      "source": "N36",
+      "target": "N5",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "MAX_NUMBER_OF_STEPS constrains execution by the main executor"
+    },
+    {
+      "source": "N5",
+      "target": "N21",
+      "type": "implements",
+      "strength": "hard",
+      "evidence": "Michael must traverse a labyrinth and collect as many points as possible"
+    },
+    {
+      "source": "N5",
+      "target": "N22",
+      "type": "implements",
+      "strength": "hard",
+      "evidence": "Solving a puzzle requires that Michael find a book first"
+    },
+    {
+      "source": "N11",
       "target": "N27",
-      "type": "constrains",
+      "type": "implements",
       "strength": "hard",
-      "evidence": "Number of positions over which it jumped is found after using the corresponding CWL/CWR/CWF/CWB... If x is zero... Michael stays."
+      "evidence": "Your program must use ADT VA and create ADT for the ant\u2019s memory"
     },
     {
-      "source": "N2",
+      "source": "N5",
       "target": "N28",
-      "type": "constrains",
+      "type": "implements",
       "strength": "hard",
-      "evidence": "CJPI... jump one position along the direction for which Michael felt an itch."
+      "evidence": "program prints final stats (books, points, steps)"
     },
     {
-      "source": "N2",
-      "target": "N29",
+      "source": "N30",
+      "target": "N3",
       "type": "constrains",
       "strength": "hard",
-      "evidence": "Every BJPI stops the corresponding itching... Every CJPI stops the corresponding itching."
+      "evidence": "The labyrinth has one entry, and Michael enters using the entry"
     },
     {
-      "source": "N1",
-      "target": "N30",
+      "source": "N31",
+      "target": "N21",
       "type": "constrains",
       "strength": "hard",
-      "evidence": "Michael must find a book before solving a puzzle... Solving the next puzzle requires that Michael find another book."
+      "evidence": "Books are placed on the outer corridors of the maze"
     },
     {
-      "source": "N1",
-      "target": "N31",
-      "type": "depends_on",
-      "strength": "soft",
-      "evidence": "Books are placed on the outer corridors... puzzles are towards the middle."
-    },
-    {
-      "source": "N1",
-      "target": "N32",
+      "source": "N32",
+      "target": "N22",
       "type": "constrains",
       "strength": "hard",
-      "evidence": "The labyrinth has one entry, and Michael enters the labyrinth using the entry."
+      "evidence": "Puzzles are towards the middle of the maze"
     },
     {
-      "source": "N4",
-      "target": "N33",
+      "source": "N33",
+      "target": "N1",
       "type": "constrains",
       "strength": "hard",
-      "evidence": "The program loads the first maze from the maze file."
+      "evidence": "Michael does not know current or previous position coordinates"
     },
     {
       "source": "N34",
-      "target": "N1",
-      "type": "realized_by",
+      "target": "N2",
+      "type": "constrains",
       "strength": "hard",
-      "evidence": "Solution implementation added in C: main.c"
+      "evidence": "Positions are indicated by two integers x and y stored in stack elements"
     },
     {
       "source": "N35",
       "target": "N2",
-      "type": "realized_by",
+      "type": "constrains",
       "strength": "hard",
-      "evidence": "Solution implementation added in C: va.h, va.c"
+      "evidence": "memory implemented as a stack of size MAX_SIZE"
     },
     {
-      "source": "N36",
+      "source": "N37",
+      "target": "N15",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "CWL/CWR/CWF/CWB set x to the number of free locations until a wall"
+    },
+    {
+      "source": "N38",
+      "target": "N17",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "Every BJPI/CJPI stops the corresponding itching of the ant"
+    },
+    {
+      "source": "N39",
+      "target": "N19",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "RP n t repeats the n actions following RP for t times"
+    },
+    {
+      "source": "N40",
+      "target": "N7",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "the input file is Michael\u2019s brain which holds its intelligence"
+    },
+    {
+      "source": "N41",
+      "target": "N45",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "Solution implementation added in C: main.c"
+    },
+    {
+      "source": "N41",
+      "target": "N46",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "Solution implementation added in C: va.c"
+    },
+    {
+      "source": "N41",
+      "target": "N47",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "Solution implementation added in C: stack.c"
+    },
+    {
+      "source": "N42",
       "target": "N3",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "The program loads the first maze from the maze file"
+    },
+    {
+      "source": "N1",
+      "target": "N2",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "PUSH/POP/PEEK/CLEAR imply the VA interacts with the memory ADT"
+    },
+    {
+      "source": "N11",
+      "target": "N45",
       "type": "realized_by",
       "strength": "hard",
-      "evidence": "Solution implementation added in C: stack.h, stack.c"
+      "evidence": "Solution implementation added in C includes main.c"
     },
     {
-      "source": "N42",
-      "target": "N34",
-      "type": "depends_on",
+      "source": "N11",
+      "target": "N46",
+      "type": "realized_by",
       "strength": "hard",
-      "evidence": "Build: gcc -o virtual_ant main.c va.c stack.c"
+      "evidence": "Solution implementation added in C includes va.c"
     },
     {
-      "source": "N42",
-      "target": "N35",
-      "type": "depends_on",
+      "source": "N11",
+      "target": "N47",
+      "type": "realized_by",
       "strength": "hard",
-      "evidence": "Build: gcc -o virtual_ant main.c va.c stack.c"
+      "evidence": "Solution implementation added in C includes stack.c"
     },
     {
-      "source": "N42",
-      "target": "N36",
+      "source": "N6",
+      "target": "N51",
       "type": "depends_on",
-      "strength": "hard",
-      "evidence": "Build: gcc -o virtual_ant main.c va.c stack.c"
-    },
-    {
-      "source": "N43",
-      "target": "N38",
-      "type": "depends_on",
-      "strength": "hard",
-      "evidence": "Run: ./virtual_ant \"maze examples.txt\" brain_example.txt"
-    },
-    {
-      "source": "N43",
-      "target": "N37",
-      "type": "depends_on",
-      "strength": "hard",
-      "evidence": "Run: ./virtual_ant \"maze examples.txt\" brain_example.txt"
-    },
-    {
-      "source": "N5",
-      "target": "N39",
-      "type": "depends_on",
-      "strength": "hard",
-      "evidence": "Sequence of actions... in an input file, which your program reads..."
+      "strength": "soft",
+      "evidence": "example run command references maze examples.txt and brain_example.txt"
     },
     {
       "source": "N4",
-      "target": "N38",
-      "type": "depends_on",
+      "target": "N29",
+      "type": "implements",
       "strength": "hard",
-      "evidence": "Run uses maze file: \"maze examples.txt\"; labyrinth is read from a file."
+      "evidence": "interpreter executes read-brain -> execute -> update-state flow"
     },
     {
-      "source": "N6",
-      "target": "N40",
+      "source": "N9",
+      "target": "N4",
       "type": "depends_on",
       "strength": "hard",
-      "evidence": "The sequence of actions performed by Michael is written into an output file."
+      "evidence": "action execution flow depends on the brain interpreter"
     },
     {
-      "source": "N6",
-      "target": "N41",
+      "source": "N9",
+      "target": "N1",
       "type": "depends_on",
       "strength": "hard",
-      "evidence": "Executes commands... and prints final stats (books, points, steps)."
+      "evidence": "execution flow invokes VA ADT actions"
+    },
+    {
+      "source": "N9",
+      "target": "N2",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "execution flow updates memory via the stack ADT"
+    },
+    {
+      "source": "N7",
+      "target": "N24",
+      "type": "satisfies",
+      "strength": "hard",
+      "evidence": "brain file interface provides the brain (actions) input"
+    },
+    {
+      "source": "N3",
+      "target": "N23",
+      "type": "satisfies",
+      "strength": "hard",
+      "evidence": "maze loader/parser provides labyrinth read-from-file functionality"
+    },
+    {
+      "source": "N11",
+      "target": "N53",
+      "type": "realized_by",
+      "strength": "hard",
+      "evidence": "Execute the program for different values and record results (experiment logs)"
     }
   ],
   "clusters": {
     "structure": [
-      "VA ADT (virtual ant actions)",
-      "Memory stack ADT (MAX_SIZE)",
-      "Maze loader (from file)",
-      "Brain/action interpreter (input file)",
-      "Output writer (actions + final stats)",
-      "RP n t repeat control flow",
-      "Backtrack flow (POP/PEEK -> BACKTRACK)"
+      "VA ADT (ant actions)",
+      "Memory ADT (stack)",
+      "Maze loader/parser",
+      "Brain (action) interpreter",
+      "Main executor",
+      "Maze file input interface",
+      "Brain file input interface",
+      "Output file writer",
+      "Action execution flow (read brain -> execute -> update state)",
+      "Stack-memory interface (push/pop/peek/clear)"
     ],
     "requirements": [
-      "Implement ant actions: MARK, MOVE_F/B/L/R",
-      "Implement checks: CWL/CWR/CWF/CWB (pheromone-free until wall)",
-      "Implement memory ops: PUSH/POP/PEEK/CLEAR/empty/full",
-      "Implement jumps: BJPI, CJPI (based on last itch direction/x)",
-      "Implement BACKTRACK to retrieved position",
-      "Support RP n t repeating next n actions t times",
-      "Read labyrinth (maze) from file",
-      "Read action sequence (brain) from input file",
-      "Write executed action sequence to output file",
-      "Collect points by solving puzzles (requires finding a book first)",
+      "Implement python program",
+      "Support movement: MOVE_F MOVE_B MOVE_L MOVE_R",
+      "Support mark: MARK",
+      "Support sensing: CWL CWR CWF CWB",
+      "Support memory ops: PUSH POP PEEK CLEAR",
+      "Support jumps: BJPI CJPI",
+      "Support BACKTRACK",
+      "Support RP n t repeat",
+      "Store stack elements as (x,y)",
+      "Traverse maze and collect books",
+      "Solve puzzles only after finding a book",
+      "Read labyrinth from file",
+      "Read brain (actions) from input file",
+      "Write performed actions to output file",
       "Enforce MAX_NUMBER_OF_STEPS limit",
-      "Use ADTs for VA and memory"
+      "Provide ADT implementations for VA and memory",
+      "Output final stats (books, points, steps)"
     ],
     "constraints_assumptions": [
+      "Maze has one entry",
+      "Books on outer corridors",
+      "Puzzles toward maze center",
+      "Ant cannot access exact coordinates",
+      "Stack elements store integer x,y",
       "Stack size limited by MAX_SIZE",
-      "Max executed steps limited by MAX_NUMBER_OF_STEPS",
-      "Stack elements store position pairs (x,y)",
-      "Ant does not know coordinates; accurate position not displayed to Michael",
-      "MOVE_F/B/L/R coordinate deltas: (+1,0)/(-1,0)/(0,-1)/(0,+1)",
-      "CWL/CWR/CWF/CWB scan until wall; itch only if at least one free location",
-      "BJPI jump length x determined by preceding CW* result; x=0 => no move",
-      "CJPI jumps exactly one position in last-itched direction",
+      "Step limit MAX_NUMBER_OF_STEPS",
+      "CW*/checks set itch-distance x",
       "BJPI/CJPI stop corresponding itch",
-      "Books required before each puzzle; one book per puzzle",
-      "Books on outer corridors; puzzles toward middle",
-      "Labyrinth has one entry; ant enters via entry",
-      "Program loads first maze from maze file (given implementation note)"
+      "RP repeats the next n actions t times",
+      "Brain file represents Michael's intelligence",
+      "C solution provided alongside project",
+      "Program (C impl) loads first maze from maze file"
     ],
     "process_artifacts": [
-      "main.c",
-      "va.h",
-      "va.c",
-      "stack.h",
-      "stack.c",
       "brain_example.txt",
-      "Build: gcc -o virtual_ant main.c va.c stack.c",
-      "Run: ./virtual_ant \"maze examples.txt\" brain_example.txt",
-      "Maze file: \"maze examples.txt\"",
-      "Brain/action input file",
-      "Output file (executed actions)",
-      "Final stats output: books, points, steps"
+      "maze examples.txt",
+      "main.c",
+      "va.c",
+      "stack.c",
+      "va.h",
+      "stack.h",
+      "gcc -o virtual_ant main.c va.c stack.c",
+      "./virtual_ant \"maze examples.txt\" brain_example.txt",
+      "output file with action sequence and stats",
+      "Experiment logs (books, points, steps)"
     ]
   }
 }

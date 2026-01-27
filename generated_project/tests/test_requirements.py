@@ -1,194 +1,140 @@
-import json
 import os
-import re
-import subprocess
-from pathlib import Path
+import glob
+import importlib.util
+import types
 
-import pytest
-
-
-ROOT = Path(__file__).resolve().parents[1]
-
-
-def _find_entrypoint():
-    """Find a runnable python entrypoint.
-
-    Accepts either:
-      - main.py at repo root
-      - a module with __main__.py (package) named virtual_ant
-
-    This is intentionally flexible because the assignment is language-agnostic in the prompt,
-    but the requested implementation is Python.
-    """
-    main_py = ROOT / "main.py"
-    if main_py.exists():
-        return ["python", str(main_py)]
-
-    pkg = ROOT / "virtual_ant" / "__main__.py"
-    if pkg.exists():
-        return ["python", "-m", "virtual_ant"]
-
-    pytest.skip("No Python entrypoint found (expected main.py or python -m virtual_ant).")
+# Helper to load a module from filename
+def load_module_from_path(path, name):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
-def _run(cmd, cwd=ROOT, timeout=10):
-    return subprocess.run(cmd, cwd=cwd, text=True, capture_output=True, timeout=timeout)
+def find_file(patterns):
+    for p in patterns:
+        for f in glob.glob(p, recursive=True):
+            return f
+    return None
 
 
-def test_stack_adt_exists_and_has_required_ops():
-    """Structural requirement: Stack ADT with required operations."""
-    # Heuristic: look for a stack implementation file.
-    candidates = [
-        ROOT / "stack.py",
-        ROOT / "memory_stack.py",
-        ROOT / "stack_adt.py",
-        ROOT / "src" / "stack.py",
-        ROOT / "src" / "memory_stack.py",
-    ]
-    stack_file = next((p for p in candidates if p.exists()), None)
-    if stack_file is None:
-        pytest.skip("Could not locate stack implementation file (stack.py/memory_stack.py/etc.).")
-
-    txt = stack_file.read_text(encoding="utf-8", errors="ignore")
-    for name in ["push", "pop", "peek", "clear", "empty", "full"]:
-        assert re.search(rf"def\s+{name}\s*\(", txt), f"Missing stack op: {name} in {stack_file}"
+def test_python_adts_exist():
+    # Look for stack*.py and va*.py anywhere in repo
+    stack_path = find_file(['**/stack.py', '**/stack_*.py', 'stack*.py', '**/stack/*.py'])
+    va_path = find_file(['**/va.py', '**/va_*.py', 'va*.py', '**/va/*.py'])
+    assert stack_path is not None, "Could not find a Python stack ADT file (stack*.py)"
+    assert va_path is not None, "Could not find a Python VA ADT file (va*.py)"
 
 
-def test_va_adt_exists_and_mentions_all_actions():
-    """Structural requirement: VA ADT implements all actions."""
-    candidates = [
-        ROOT / "va.py",
-        ROOT / "virtual_ant.py",
-        ROOT / "ant.py",
-        ROOT / "src" / "va.py",
-        ROOT / "src" / "virtual_ant.py",
-    ]
-    va_file = next((p for p in candidates if p.exists()), None)
-    if va_file is None:
-        pytest.skip("Could not locate VA implementation file (va.py/virtual_ant.py/etc.).")
+def test_stack_api_and_behavior():
+    stack_path = find_file(['**/stack.py', '**/stack_*.py', 'stack*.py'])
+    assert stack_path is not None, "stack module file not found"
+    mod = load_module_from_path(stack_path, 'student_stack')
 
-    txt = va_file.read_text(encoding="utf-8", errors="ignore")
-    # We validate presence of action handlers by name (method/function names or dispatch keys).
-    required_tokens = [
-        "MARK",
-        "MOVE_F",
-        "MOVE_B",
-        "MOVE_L",
-        "MOVE_R",
-        "CWL",
-        "CWR",
-        "CWF",
-        "CWB",
-        "PUSH",
-        "POP",
-        "PEEK",
-        "CLEAR",
-        "BJPI",
-        "CJPI",
-        "BACKTRACK",
-        "RP",
-    ]
-    missing = [t for t in required_tokens if t not in txt]
-    assert not missing, f"VA implementation does not mention required actions: {missing}"
+    # Find a Stack class in the module
+    Stack = None
+    for attr in dir(mod):
+        obj = getattr(mod, attr)
+        if isinstance(obj, type) and attr.lower().startswith('stack'):
+            Stack = obj
+            break
+    assert Stack is not None, "No Stack class found in stack module"
 
-
-def test_program_runs_with_minimal_inputs(tmp_path):
-    """Functional smoke test: program accepts maze + brain files and produces output/stats."""
-    entry = _find_entrypoint()
-
-    # Minimal maze format is unspecified; we provide a very small generic grid.
-    # The implementation may define its own parsing; if incompatible, this test will be skipped.
-    maze = tmp_path / "maze.txt"
-    brain = tmp_path / "brain.txt"
-    out = tmp_path / "out.txt"
-
-    maze.write_text(
-        """MAZE\n#####\n#E..#\n#...#\n#..P#\n#####\n""",
-        encoding="utf-8",
-    )
-    brain.write_text("MARK\nMOVE_R\nMOVE_R\n", encoding="utf-8")
-
-    # Try common CLI shapes:
-    #   python main.py <maze> <brain> <out>
-    #   python main.py <maze> <brain>
-    # If neither works, skip.
-    tried = []
-    for cmd in [entry + [str(maze), str(brain), str(out)], entry + [str(maze), str(brain)]]:
-        tried.append(cmd)
-        r = _run(cmd, timeout=10)
-        if r.returncode == 0:
-            # If output file path was provided, it should exist.
-            if len(cmd) >= len(entry) + 3:
-                assert out.exists(), "Expected output file to be created when output path is provided"
-            # Stats should be present somewhere (stdout or output file).
-            combined = (r.stdout or "") + "\n" + (r.stderr or "")
-            if out.exists():
-                combined += "\n" + out.read_text(encoding="utf-8", errors="ignore")
-            assert re.search(r"books|points|steps", combined, re.IGNORECASE), "Expected final stats (books/points/steps)"
-            return
-
-    pytest.skip(f"Could not run program with assumed CLI. Tried: {tried}")
-
-
-def test_step_limit_enforced_if_configurable(tmp_path):
-    """Constraint: MAX_NUMBER_OF_STEPS is enforced.
-
-    This test is best-effort: it looks for a config JSON or constants module.
-    If not found, it is skipped.
-    """
-    entry = _find_entrypoint()
-
-    # Look for a config file that might define MAX_NUMBER_OF_STEPS.
-    config_candidates = [ROOT / "config.json", ROOT / "settings.json", ROOT / "constants.py", ROOT / "src" / "constants.py"]
-    cfg = next((p for p in config_candidates if p.exists()), None)
-    if cfg is None:
-        pytest.skip("No obvious config/constants file found to set MAX_NUMBER_OF_STEPS.")
-
-    maze = tmp_path / "maze.txt"
-    brain = tmp_path / "brain.txt"
-    out = tmp_path / "out.txt"
-
-    maze.write_text(
-        """MAZE\n#####\n#E..#\n#...#\n#...#\n#####\n""",
-        encoding="utf-8",
-    )
-    # Create a brain that would exceed small limits.
-    brain.write_text("\n".join(["MOVE_R"] * 200) + "\n", encoding="utf-8")
-
-    # Run and ensure it terminates quickly and reports steps <= limit if limit is discoverable.
-    r = _run(entry + [str(maze), str(brain), str(out)], timeout=10)
-    if r.returncode != 0:
-        pytest.skip("Program did not run with assumed CLI for step-limit test.")
-
-    combined = (r.stdout or "") + "\n" + (r.stderr or "")
-    if out.exists():
-        combined += "\n" + out.read_text(encoding="utf-8", errors="ignore")
-
-    # Try to extract a reported steps count.
-    m = re.search(r"steps\s*[:=]\s*(\d+)", combined, re.IGNORECASE)
-    if not m:
-        pytest.skip("Could not find reported steps count to validate MAX_NUMBER_OF_STEPS.")
-
-    steps = int(m.group(1))
-
-    # Try to extract MAX_NUMBER_OF_STEPS from config/constants.
-    max_steps = None
-    if cfg.suffix == ".json":
+    # Instantiate with small size (try constructor signatures)
+    try:
+        s = Stack(3)
+    except TypeError:
         try:
-            data = json.loads(cfg.read_text(encoding="utf-8"))
-            for k in ["MAX_NUMBER_OF_STEPS", "max_steps", "maxNumberOfSteps"]:
-                if k in data and isinstance(data[k], int):
-                    max_steps = data[k]
-                    break
+            s = Stack(max_size=3)
+        except Exception as e:
+            s = Stack()
+
+    # Check required methods
+    for method in ('push', 'pop', 'peek', 'clear', 'empty', 'full'):
+        assert hasattr(s, method), f"Stack is missing required method: {method}"
+
+    # Basic push/pop/peek behavior
+    s.clear()
+    assert s.empty() is True, "new/cleared stack should be empty"
+
+    s.push((1, 2))
+    assert s.empty() is False, "stack should not be empty after push"
+
+    # push second element
+    s.push((3, 4))
+    top = s.peek()
+    assert isinstance(top, tuple) and len(top) == 2, "peek should return a (x,y) tuple"
+    assert all(isinstance(v, int) for v in top), "stack coordinates should be integers"
+
+    p = s.pop()
+    assert isinstance(p, tuple) and len(p) == 2, "pop should return a (x,y) tuple"
+
+    # pop remaining
+    try:
+        s.pop()
+    except Exception:
+        # acceptable if raise on empty
+        pass
+
+    # After popping all, stack should be empty or pop raises
+    if hasattr(s, 'empty'):
+        assert s.empty() is True, "stack should be empty after popping all elements"
+
+    # Test full detection by pushing until full or until full() True
+    s.clear()
+    # Determine max size by pushing until full() True or an exception
+    pushed = 0
+    max_trials = 50
+    for i in range(max_trials):
+        try:
+            s.push((i, i))
+            pushed += 1
+            if s.full():
+                break
         except Exception:
-            pass
-    else:
-        txt = cfg.read_text(encoding="utf-8", errors="ignore")
-        m2 = re.search(r"MAX_NUMBER_OF_STEPS\s*=\s*(\d+)", txt)
-        if m2:
-            max_steps = int(m2.group(1))
+            break
+    assert pushed > 0, "could not push any element into the stack; check push implementation"
 
-    if max_steps is None:
-        pytest.skip("Could not determine MAX_NUMBER_OF_STEPS value from config/constants.")
 
-    assert steps <= max_steps, f"Reported steps {steps} exceeds MAX_NUMBER_OF_STEPS {max_steps}"
+def test_constants_present_in_va():
+    va_path = find_file(['**/va.py', '**/va_*.py', 'va*.py'])
+    main_path = find_file(['**/main.py', 'main*.py'])
+
+    module_path = va_path or main_path
+    assert module_path is not None, "Could not find va.py or main.py to check constants"
+
+    mod = load_module_from_path(module_path, 'student_va')
+
+    assert hasattr(mod, 'MAX_NUMBER_OF_STEPS'), 'MAX_NUMBER_OF_STEPS constant not found'
+    assert hasattr(mod, 'MAX_SIZE'), 'MAX_SIZE constant not found'
+    mns = getattr(mod, 'MAX_NUMBER_OF_STEPS')
+    ms = getattr(mod, 'MAX_SIZE')
+    assert isinstance(mns, int) and mns > 0, 'MAX_NUMBER_OF_STEPS must be a positive integer'
+    assert isinstance(ms, int) and ms > 0, 'MAX_SIZE must be a positive integer'
+
+
+def test_example_brain_and_maze_files_present():
+    # Look for typical example filenames mentioned in the spec
+    brain = find_file(['**/brain_example.txt', '**/brain*.txt', 'brain_example.txt'])
+    maze = find_file(['**/maze examples.txt', '**/maze_examples.txt', '**/maze*.txt', 'maze examples.txt'])
+    assert brain is not None, 'brain example file (brain_example.txt) not found in repository'
+    assert os.path.isfile(brain), 'brain example file found but is not a regular file'
+    # maze file may have space in name; accept alternatives
+    assert maze is not None, 'maze example file (maze examples.txt or similar) not found in repository'
+
+
+# Additional smoke test: attempting to import the student's package if present
+def test_importability_of_modules():
+    # Ensure Python files can at least be imported without raising SyntaxError
+    py_files = glob.glob('*.py') + glob.glob('**/*.py', recursive=True)
+    loaded = 0
+    for p in py_files:
+        try:
+            load_module_from_path(p, f'mod_{loaded}')
+            loaded += 1
+        except SyntaxError:
+            assert False, f"SyntaxError in {p}"
+        except Exception:
+            # ignore runtime exceptions from module-level code; just ensure modules are discoverable
+            loaded += 1
+    assert loaded > 0, "No Python modules discovered for basic importability check"

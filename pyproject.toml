@@ -32,6 +32,7 @@ classifiers = [
 
 dependencies = [
     "typer",
+    "jinja2",
 ]
 
 [project.optional-dependencies]

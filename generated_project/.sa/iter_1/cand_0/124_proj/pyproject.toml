@@ -1,0 +1,8 @@
+[project]
+name = "michael-ant"
+version = "0.1.0"
+description = "ESE 124 Course Project: Michael the Curious Ant"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

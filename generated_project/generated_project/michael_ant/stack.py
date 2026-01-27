@@ -1,37 +1,39 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Generic, List, Optional, Tuple, TypeVar
-
-T = TypeVar("T")
+from typing import List, Optional, Tuple
 
 
-class StackFullError(RuntimeError):
-    pass
+Position = Tuple[int, int]  # (x=row, y=col)
 
 
-class StackEmptyError(RuntimeError):
-    pass
+@dataclass
+class MemoryStack:
+    """Fixed-capacity stack ADT storing (x,y) positions."""
 
+    max_size: int
 
-@dataclass(frozen=True)
-class Position:
-    x: int  # row
-    y: int  # col
-
-
-class Stack(Generic[T]):
-    """Fixed-capacity stack ADT."""
-
-    def __init__(self, max_size: int):
-        if max_size <= 0:
+    def __post_init__(self) -> None:
+        if self.max_size <= 0:
             raise ValueError("max_size must be positive")
-        self._max_size = max_size
-        self._data: List[T] = []
+        self._data: List[Position] = []
 
-    @property
-    def max_size(self) -> int:
-        return self._max_size
+    # Operators required by spec
+    def push(self, pos: Position) -> bool:
+        if self.full():
+            return False
+        self._data.append((int(pos[0]), int(pos[1])))
+        return True
+
+    def pop(self) -> Optional[Position]:
+        if self.empty():
+            return None
+        return self._data.pop()
+
+    def peek(self) -> Optional[Position]:
+        if self.empty():
+            return None
+        return self._data[-1]
 
     def clear(self) -> None:
         self._data.clear()
@@ -40,26 +42,8 @@ class Stack(Generic[T]):
         return len(self._data) == 0
 
     def full(self) -> bool:
-        return len(self._data) >= self._max_size
+        return len(self._data) >= self.max_size
 
-    def push(self, item: T) -> None:
-        if self.full():
-            raise StackFullError("stack is full")
-        self._data.append(item)
-
-    def pop(self) -> T:
-        if self.empty():
-            raise StackEmptyError("stack is empty")
-        return self._data.pop()
-
-    def peek(self) -> T:
-        if self.empty():
-            raise StackEmptyError("stack is empty")
-        return self._data[-1]
-
+    # Convenience
     def __len__(self) -> int:
         return len(self._data)
-
-
-def pos_tuple(p: Position) -> Tuple[int, int]:
-    return (p.x, p.y)

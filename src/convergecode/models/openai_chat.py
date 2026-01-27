@@ -8,6 +8,10 @@ from dataclasses import dataclass
 from typing import Any
 
 
+def _request_timeout_seconds() -> int:
+    return max(1, int(os.getenv("LLM_TIMEOUT_SECONDS", "300")))
+
+
 def _extract_json_payload(raw_text: str) -> dict[str, Any]:
     raw_text = raw_text.strip()
     try:
@@ -27,7 +31,6 @@ class OpenAIChatModel:
     model_name: str = "gpt-5.2"
     api_key: str | None = None
     base_url: str = "https://api.openai.com/v1"
-    temperature: float = 0.2
 
     def __post_init__(self) -> None:
         self.api_key = self.api_key or os.getenv("OPENAI_API_KEY") or os.getenv("MSWEA_MODEL_API_KEY")
@@ -40,7 +43,6 @@ class OpenAIChatModel:
         payload = {
             "model": self.model_name,
             "messages": messages,
-            "temperature": kwargs.get("temperature", self.temperature),
         }
         data = json.dumps(payload).encode("utf-8")
         req = urllib.request.Request(
@@ -53,13 +55,17 @@ class OpenAIChatModel:
             method="POST",
         )
         try:
-            with urllib.request.urlopen(req, timeout=120) as resp:
+            with urllib.request.urlopen(req, timeout=_request_timeout_seconds()) as resp:
                 body = resp.read().decode("utf-8")
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="ignore")
             raise RuntimeError(f"Model request failed: {exc.code} {exc.reason} - {detail}") from exc
         except urllib.error.URLError as exc:
             raise RuntimeError(f"Model request failed: {exc}") from exc
+        except TimeoutError as exc:
+            raise RuntimeError(
+                "Model request timed out. Increase LLM_TIMEOUT_SECONDS or retry the run."
+            ) from exc
 
         response = json.loads(body)
         content = response["choices"][0]["message"]["content"]
