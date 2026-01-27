@@ -1,8 +1,0 @@
-# Simple placeholder maze file (not used by this minimal implementation)
-# The C solution used textual mazes; here we provide a tiny example so experiments
-# that expect a maze file can open one.
-# Format is arbitrary in this minimal repo.
-ENTRY 0 0
-# outer corridor positions (books) example
-BOOK 0 1
-PUZZLE 3 3 5

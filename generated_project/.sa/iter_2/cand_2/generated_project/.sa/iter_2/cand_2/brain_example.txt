@@ -1,8 +1,0 @@
-# Example brain file for Michael (the curious ant)
-# This is intentionally tiny and demonstrates a few commands
-PUSH
-MOVE_F
-MARK
-CWR
-CJPI
-POP

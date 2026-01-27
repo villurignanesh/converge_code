@@ -1,9 +1,0 @@
-# Minimal placeholder maze file (example). The real project expects a maze file format.
-# For tests that only check presence and loading, this placeholder suffices.
-# Maze 1
-########
-#......#
-#..B...#
-#..P...#
-#......#
-########

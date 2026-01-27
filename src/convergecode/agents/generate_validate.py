@@ -24,30 +24,9 @@ class GenerateValidateConfig:
     sa_temperature: float = 1.0
     sa_alpha: float = 0.85
     sa_min_temperature: float = 0.01
-    sa_use_full_validation: bool = True
     include_agent_behavior_templates: bool = True
-
-
-@dataclass(frozen=True)
-class ValidationPlan:
-    constraints: list[str]
-    file_path: str
-    file_content: str
-    spec_path: str
-    spec_content: str
-    edge_cases: list[str]
-    command: str
-    notes: str = ""
-
-
-def _default_validation_commands() -> list[str]:
-    return []
-
-
-def _normalize_command(command: str) -> str:
-    if "python -m pytest" in command:
-        return command
-    return re.sub(r"(^|[;&]\s*|&&\s*)pytest(\s|$)", r"\1python -m pytest\2", command)
+    actions_file_path: str = "intelligence/actions.txt"
+    output_log_path: str = "outputs/all_mazes_log.txt"
 
 
 class GenerateValidateAgent:
@@ -67,12 +46,13 @@ class GenerateValidateAgent:
         kg: dict[str, Any] | None,
         out_dir: Path,
         run_command: str | None = None,
-        validation_plan: ValidationPlan | None = None,
-        overwrite_validation_files: bool = True,
     ) -> dict[str, Any]:
         out_dir.mkdir(parents=True, exist_ok=True)
-        commands = _default_validation_commands()
         feedback = ""
+        best_score = float("-inf")
+        best_plan: dict[str, Any] | None = None
+        best_log = ""
+        best_run = ""
         if self._trace:
             self._trace.write(
                 "run_start",
@@ -88,155 +68,38 @@ class GenerateValidateAgent:
                     "iteration_start",
                     {"iteration": i, "previous_feedback": feedback},
                 )
-            if self.config.sa_candidates_per_iter > 1:
-                plan, validation, effective_run = self._run_with_annealing(
-                    description=description,
-                    kg=kg,
-                    out_dir=out_dir,
-                    feedback=feedback,
-                    iteration=i,
-                    validation_plan=validation_plan,
-                    run_command=run_command,
-                    overwrite_validation_files=overwrite_validation_files,
-                )
-            else:
-                plan = self._generate(
-                    description=description,
-                    kg=kg,
-                    out_dir=out_dir,
-                    feedback=feedback,
-                    iteration=i,
-                    validation_plan=validation_plan,
-                )
-                self._apply_plan(out_dir, plan, validation_plan)
-                if validation_plan and overwrite_validation_files:
-                    self._write_validation_file(out_dir, validation_plan)
-                    self._write_spec_file(out_dir, validation_plan)
-                self._ensure_pytest_import_path(out_dir)
-                effective_run = (
-                    run_command
-                    or (validation_plan.command if validation_plan else "")
-                    or str(plan.get("run_command", "")).strip()
-                )
-                if not effective_run:
-                    raise ValueError("Missing run command. Provide --run-cmd or include run_command in the plan JSON.")
-                validation = self._preflight_validate(out_dir, validation_plan)
-                if validation.get("ok"):
-                    validation = self._validate(out_dir, [effective_run])
-            verdict = self._judge(description=description, validation=validation, out_dir=out_dir, iteration=i)
-            if verdict["status"] == "pass":
-                if self._trace:
-                    self._trace.write("run_end", {"status": "pass", "iteration": i})
-                return {
-                    "status": "pass",
-                    "iteration": i,
-                    "plan": plan,
-                    "run_command": effective_run,
-                    "validation": validation,
-                    "verdict": verdict,
-                }
-            feedback = verdict["feedback"]
+            plan, score, effective_run, log_content = self._run_with_annealing(
+                description=description,
+                kg=kg,
+                out_dir=out_dir,
+                feedback=feedback,
+                iteration=i,
+                run_command=run_command,
+            )
+            if score > best_score:
+                best_score = score
+                best_plan = plan
+                best_log = log_content
+                best_run = effective_run
+            feedback = self._llm_feedback_from_log(
+                description=description,
+                kg=kg,
+                out_dir=out_dir,
+                iteration=i,
+                log_content=log_content,
+                score=score,
+            )
 
         if self._trace:
-            self._trace.write("run_end", {"status": "fail", "iteration": self.config.max_iters})
-        return {"status": "fail", "iteration": self.config.max_iters, "validation": validation, "verdict": verdict}
-
-    def draft_validation_plan(
-        self,
-        *,
-        description: str,
-        kg: dict[str, Any] | None,
-        out_dir: Path,
-    ) -> ValidationPlan:
-        system = render_prompt("generate_validate", "validation_plan_system")
-        user = render_prompt(
-            "generate_validate",
-            "validation_plan_user",
-            task=description,
-            kg=kg or {},
-            out_dir=str(out_dir),
-        )
-        messages = [
-            {"role": "system", "content": system},
-            {"role": "user", "content": user},
-        ]
-        raw_msg = self.model.query(messages)
-        raw = raw_msg["content"]
-        if self._trace:
-            self._trace.write(
-                "llm_validation_plan",
-                {
-                    "messages": messages,
-                    "raw_response": raw,
-                },
-            )
-        plan = _extract_json_payload(raw)
-        constraints = plan.get("constraints", [])
-        if not isinstance(constraints, list):
-            raise ValueError("Validation plan constraints must be a list.")
-        validation_file = plan.get("validation_file", {})
-        if not isinstance(validation_file, dict):
-            raise ValueError("Validation plan must include validation_file.")
-        spec_file = plan.get("spec_file", {})
-        if not isinstance(spec_file, dict):
-            raise ValueError("Validation plan must include spec_file.")
-        file_path = str(validation_file.get("path", "")).strip()
-        file_content = str(validation_file.get("content", ""))
-        spec_path = str(spec_file.get("path", "")).strip()
-        spec_content = str(spec_file.get("content", ""))
-        edge_cases = plan.get("edge_cases", [])
-        if not isinstance(edge_cases, list):
-            raise ValueError("Validation plan edge_cases must be a list.")
-        command = str(plan.get("command", "")).strip()
-        notes = str(plan.get("notes", "")).strip()
-        if not file_path or not spec_path or not command:
-            raise ValueError("Validation plan must include file path, spec path, and command.")
-        if self._trace:
-            self._trace.write(
-                "validation_plan_parsed",
-                {
-                    "n_constraints": len(constraints),
-                    "file_path": file_path,
-                    "spec_path": spec_path,
-                    "command": command,
-                    "notes": notes,
-                },
-            )
-        return ValidationPlan(
-            constraints=[str(c) for c in constraints],
-            file_path=file_path,
-            file_content=file_content,
-            spec_path=spec_path,
-            spec_content=spec_content,
-            edge_cases=[str(c) for c in edge_cases],
-            command=command,
-            notes=notes,
-        )
-
-    def reformat_validation_spec(self, raw_spec: str, error: Exception) -> str:
-        messages = [
-            {"role": "system", "content": render_prompt("generate_validate", "validation_spec_reformat_system")},
-            {
-                "role": "user",
-                "content": render_prompt(
-                    "generate_validate",
-                    "validation_spec_reformat_user",
-                    error=str(error),
-                    content=raw_spec,
-                ),
-            },
-        ]
-        raw_msg = self.model.query(messages)
-        raw = raw_msg["content"]
-        if self._trace:
-            self._trace.write(
-                "llm_validation_spec_reformat",
-                {
-                    "messages": messages,
-                    "raw_response": raw,
-                },
-            )
-        return raw
+            self._trace.write("run_end", {"status": "pass", "iteration": self.config.max_iters})
+        return {
+            "status": "pass",
+            "iteration": self.config.max_iters,
+            "best_score": best_score,
+            "plan": best_plan,
+            "run_command": best_run or (run_command or ""),
+            "log": best_log,
+        }
 
     def _generate(
         self,
@@ -246,7 +109,6 @@ class GenerateValidateAgent:
         out_dir: Path,
         feedback: str,
         iteration: int,
-        validation_plan: ValidationPlan | None,
         candidate_id: int | None = None,
         total_candidates: int | None = None,
     ) -> dict[str, Any]:
@@ -270,11 +132,8 @@ class GenerateValidateAgent:
             candidate_id=candidate_id,
             total_candidates=total_candidates,
             previous_feedback=feedback,
-            validation_constraints=validation_plan.constraints if validation_plan else [],
-            validation_spec=validation_plan.spec_content if validation_plan else "",
-            validation_edge_cases=validation_plan.edge_cases if validation_plan else [],
-            validation_command=validation_plan.command if validation_plan else "",
             agent_behavior_templates=agent_behavior_templates,
+            actions_file_path=self.config.actions_file_path,
         )
         messages = [
             {"role": "system", "content": system},
@@ -303,59 +162,26 @@ class GenerateValidateAgent:
             )
         return plan
 
-    def _write_validation_file(self, out_dir: Path, validation_plan: ValidationPlan) -> None:
-        rel = validation_plan.file_path.lstrip("/").strip()
-        if not rel:
-            raise ValueError("Validation file path is empty.")
-        target = (out_dir / rel).resolve()
-        if out_dir.resolve() not in target.parents and target != out_dir.resolve():
-            raise ValueError(f"Refusing to write outside out_dir: {rel}")
-        target.parent.mkdir(parents=True, exist_ok=True)
-        content = validation_plan.file_content
-        if "\n" not in content and "\\n" in content:
-            content = content.replace("\\n", "\n")
-        Path(target).write_text(content, encoding="utf-8")
-        if self._trace:
-            self._trace.write("validation_file_written", {"path": rel})
-
-    def _write_spec_file(self, out_dir: Path, validation_plan: ValidationPlan) -> None:
-        rel = validation_plan.spec_path.lstrip("/").strip()
-        if not rel:
-            raise ValueError("Spec file path is empty.")
-        target = (out_dir / rel).resolve()
-        if out_dir.resolve() not in target.parents and target != out_dir.resolve():
-            raise ValueError(f"Refusing to write outside out_dir: {rel}")
-        target.parent.mkdir(parents=True, exist_ok=True)
-        Path(target).write_text(validation_plan.spec_content, encoding="utf-8")
-        if self._trace:
-            self._trace.write("validation_spec_written", {"path": rel})
-
-    def write_validation_file(self, out_dir: Path, validation_plan: ValidationPlan) -> None:
-        self._write_validation_file(out_dir, validation_plan)
-
-    def write_spec_file(self, out_dir: Path, validation_plan: ValidationPlan) -> None:
-        self._write_spec_file(out_dir, validation_plan)
-
-    def _apply_plan(self, out_dir: Path, plan: dict[str, Any], validation_plan: ValidationPlan | None) -> None:
-        self._apply_plan_to_dir(out_dir, plan, validation_plan)
+    def _apply_plan(self, out_dir: Path, plan: dict[str, Any]) -> None:
+        self._apply_plan_to_dir(out_dir, plan)
 
     def _apply_plan_to_dir(
         self,
         target_dir: Path,
         plan: dict[str, Any],
-        validation_plan: ValidationPlan | None,
     ) -> None:
         files = plan.get("files", [])
         if not isinstance(files, list) or not files:
             raise ValueError("Plan JSON must contain non-empty 'files' list.")
         written: list[str] = []
+        allowed = self.config.actions_file_path.strip().lstrip("/")
         for f in files:
             rel = str(f.get("path", "")).lstrip("/").strip()
             content = f.get("content", "")
             if not rel:
                 raise ValueError("File entry missing path.")
-            if self._is_non_validation_test_file(rel, validation_plan):
-                continue
+            if rel != allowed:
+                raise ValueError(f"Plan may only edit {allowed}.")
             target = (target_dir / rel).resolve()
             if target_dir.resolve() not in target.parents and target != target_dir.resolve():
                 raise ValueError(f"Refusing to write outside out_dir: {rel}")
@@ -365,30 +191,6 @@ class GenerateValidateAgent:
         if self._trace:
             self._trace.write("files_written", {"paths": written})
 
-    def _ensure_pytest_import_path(self, out_dir: Path) -> None:
-        conftest = out_dir / "conftest.py"
-        if conftest.exists():
-            return
-        src_dirs = sorted({p.resolve() for p in out_dir.rglob("src") if p.is_dir()})
-        if not src_dirs:
-            return
-        entries = ",\n".join(f"    {p.as_posix()!r}" for p in src_dirs)
-        content = (
-            "from __future__ import annotations\n"
-            "import sys\n"
-            "from pathlib import Path\n\n"
-            "ROOT = Path(__file__).resolve().parent\n"
-            "SRC_DIRS = [\n"
-            f"{entries}\n"
-            "]\n"
-            "for src in SRC_DIRS:\n"
-            "    if src not in sys.path:\n"
-            "        sys.path.insert(0, src)\n"
-        )
-        conftest.write_text(content, encoding="utf-8")
-        if self._trace:
-            self._trace.write("conftest_written", {"path": "conftest.py"})
-
     def _run_with_annealing(
         self,
         *,
@@ -397,10 +199,8 @@ class GenerateValidateAgent:
         out_dir: Path,
         feedback: str,
         iteration: int,
-        validation_plan: ValidationPlan | None,
         run_command: str | None,
-        overwrite_validation_files: bool,
-    ) -> tuple[dict[str, Any], dict[str, Any], str]:
+    ) -> tuple[dict[str, Any], float, str, str]:
         iter_dir = out_dir / ".sa" / f"iter_{iteration}"
         base_dir = iter_dir / "base"
         if iter_dir.exists():
@@ -410,9 +210,10 @@ class GenerateValidateAgent:
         temperature = self._sa_temperature(iteration)
         accepted = None
         accepted_score = None
-        accepted_validation: dict[str, Any] | None = None
         accepted_plan: dict[str, Any] | None = None
         accepted_run = ""
+        accepted_log = ""
+        candidate_log_path = out_dir / ".sa" / "sa_candidates.jsonl"
         for candidate_id in range(self.config.sa_candidates_per_iter):
             candidate_dir = iter_dir / f"cand_{candidate_id}"
             self._copy_tree(base_dir, candidate_dir)
@@ -422,26 +223,31 @@ class GenerateValidateAgent:
                 out_dir=candidate_dir,
                 feedback=feedback,
                 iteration=iteration,
-                validation_plan=validation_plan,
                 candidate_id=candidate_id,
                 total_candidates=self.config.sa_candidates_per_iter,
             )
-            self._apply_plan_to_dir(candidate_dir, plan, validation_plan)
-            if validation_plan and overwrite_validation_files:
-                self._write_validation_file(candidate_dir, validation_plan)
-                self._write_spec_file(candidate_dir, validation_plan)
-            self._ensure_pytest_import_path(candidate_dir)
-            effective_run = (
-                run_command
-                or (validation_plan.command if validation_plan else "")
-                or str(plan.get("run_command", "")).strip()
-            )
+            self._apply_plan_to_dir(candidate_dir, plan)
+            effective_run = run_command or str(plan.get("run_command", "")).strip()
             if not effective_run:
                 raise ValueError("Missing run command. Provide --run-cmd or include run_command in the plan JSON.")
-            validation = self._preflight_validate(candidate_dir, validation_plan)
-            if validation.get("ok") and self.config.sa_use_full_validation:
-                validation = self._validate(candidate_dir, [effective_run])
-            score = self._score_validation(validation)
+            run_result = self.env.execute(effective_run, cwd=str(candidate_dir), timeout=self.config.validate_timeout_s)
+            log_content = self._read_output_log(candidate_dir)
+            score = self._score_from_log(log_content)
+            actions_content = self._read_actions(candidate_dir)
+            self._append_jsonl(
+                candidate_log_path,
+                {
+                    "iteration": iteration,
+                    "candidate_id": candidate_id,
+                    "score": score,
+                    "run_command": effective_run,
+                    "returncode": run_result.get("returncode"),
+                    "actions_file_path": self.config.actions_file_path,
+                    "actions_content": actions_content,
+                    "log_path": self.config.output_log_path,
+                    "log_content": log_content,
+                },
+            )
             if self._trace:
                 self._trace.write(
                     "sa_candidate",
@@ -451,26 +257,36 @@ class GenerateValidateAgent:
                         "score": score,
                         "temperature": temperature,
                         "run_command": effective_run,
+                        "returncode": run_result.get("returncode"),
                     },
                 )
             if accepted is None:
                 accepted = candidate_id
                 accepted_score = score
-                accepted_validation = validation
                 accepted_plan = plan
                 accepted_run = effective_run
+                accepted_log = log_content
                 continue
             delta = float(score) - float(accepted_score or 0.0)
-            if self._sa_accept(delta, temperature):
+            if self._sa_accept_max(delta, temperature):
                 accepted = candidate_id
                 accepted_score = score
-                accepted_validation = validation
                 accepted_plan = plan
                 accepted_run = effective_run
-        if accepted is None or accepted_plan is None or accepted_validation is None:
+                accepted_log = log_content
+        if accepted is None or accepted_plan is None:
             raise ValueError("Simulated annealing produced no candidates.")
         chosen_dir = iter_dir / f"cand_{accepted}"
         self._sync_dir(chosen_dir, out_dir)
+        self._append_jsonl(
+            out_dir / ".sa" / "sa_selected.jsonl",
+            {
+                "iteration": iteration,
+                "candidate_id": accepted,
+                "score": float(accepted_score or 0.0),
+                "run_command": accepted_run,
+            },
+        )
         if self._trace:
             self._trace.write(
                 "sa_selected",
@@ -481,79 +297,36 @@ class GenerateValidateAgent:
                     "temperature": temperature,
                 },
             )
-        return accepted_plan, accepted_validation, accepted_run
+        return accepted_plan, float(accepted_score or 0.0), accepted_run, accepted_log
 
-    def _preflight_validate(self, out_dir: Path, validation_plan: ValidationPlan | None) -> dict[str, Any]:
-        if not validation_plan:
-            return {"results": [], "ok": True}
-        rel = validation_plan.file_path.lstrip("/").strip()
-        target = (out_dir / rel).resolve()
-        if not target.exists():
-            return {"results": [], "ok": True}
-        compile_cmd = f"python -m py_compile {target}"
-        compile_result = self.env.execute(compile_cmd, cwd=str(out_dir), timeout=self.config.validate_timeout_s)
-        outputs = [{"command": compile_cmd, **compile_result}]
-        if self._trace:
-            self._trace.write(
-                "bash_preflight",
-                {"command": compile_cmd, "returncode": compile_result.get("returncode"), "output": compile_result.get("output", "")},
-            )
-        if int(compile_result.get("returncode", 0)) != 0:
-            return {"results": outputs, "ok": False}
-        modules = self._extract_required_modules(validation_plan.file_content)
-        if not modules:
-            return {"results": outputs, "ok": True}
-        src_dirs = sorted({p.resolve() for p in out_dir.rglob("src") if p.is_dir()})
-        list_literal = repr([str(p) for p in src_dirs])
-        module_list = ", ".join(modules)
-        import_cmd = f'python -c "import sys; sys.path[:0]={list_literal}; import {module_list}"'
-        import_result = self.env.execute(import_cmd, cwd=str(out_dir), timeout=self.config.validate_timeout_s)
-        outputs.append({"command": import_cmd, **import_result})
-        if self._trace:
-            self._trace.write(
-                "bash_preflight",
-                {"command": import_cmd, "returncode": import_result.get("returncode"), "output": import_result.get("output", "")},
-            )
-        ok = all(int(r.get("returncode", 0)) == 0 for r in outputs)
-        return {"results": outputs, "ok": ok}
+    def _score_from_log(self, log_content: str) -> float:
+        match = re.search(r"AVERAGESCORE:\s*([0-9]+(?:\.[0-9]+)?)", log_content)
+        if not match:
+            return float("-inf")
+        return float(match.group(1))
 
-    def _score_validation(self, validation: dict[str, Any]) -> float:
-        if validation.get("ok"):
-            return 0.0
-        outputs = validation.get("results", [])
-        output = ""
-        if outputs:
-            output = str(outputs[-1].get("output", ""))
-        match = re.search(r"(\d+)\s+failed", output)
-        score = float(match.group(1)) if match else 1.0
-        if "ERROR" in output or "Traceback" in output:
-            score += 5.0
-        if "ModuleNotFoundError" in output:
-            score += 5.0
-        return score
+    def _read_actions(self, out_dir: Path) -> str:
+        actions_path = out_dir / self.config.actions_file_path
+        if not actions_path.exists():
+            return ""
+        return actions_path.read_text(encoding="utf-8", errors="ignore")
 
-    def _is_non_validation_test_file(self, rel: str, validation_plan: ValidationPlan | None) -> bool:
-        if not validation_plan:
-            return False
-        validation_path = validation_plan.file_path.lstrip("/").strip()
-        if rel == validation_path:
-            return False
-        lower = rel.lower()
-        if "/tests/" in f"/{lower}/":
-            return True
-        name = Path(lower).name
-        return name.startswith("test_") or name.endswith("_test.py")
+    def _read_output_log(self, out_dir: Path) -> str:
+        log_path = out_dir / self.config.output_log_path
+        if not log_path.exists():
+            return ""
+        return log_path.read_text(encoding="utf-8", errors="ignore")
 
     def _sa_temperature(self, iteration: int) -> float:
         temp = self.config.sa_temperature * (self.config.sa_alpha ** max(iteration - 1, 0))
         return max(temp, self.config.sa_min_temperature)
 
-    def _sa_accept(self, delta: float, temperature: float) -> bool:
-        if delta <= 0:
+    def _sa_accept_max(self, delta: float, temperature: float) -> bool:
+        if delta >= 0:
             return True
         if temperature <= 0:
             return False
-        return random.random() < math.exp(-delta / temperature)
+        return random.random() < math.exp(delta / temperature)
 
     def _copy_tree(self, src: Path, dst: Path) -> None:
         if dst.exists():
@@ -563,64 +336,68 @@ class GenerateValidateAgent:
     def _sync_dir(self, src: Path, dst: Path) -> None:
         shutil.copytree(src, dst, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".sa"))
 
-    def _extract_required_modules(self, content: str) -> list[str]:
-        modules = []
-        if re.search(r"\bimport\s+michael_ant\b|\bfrom\s+michael_ant\b", content):
-            modules.append("michael_ant")
-        if re.search(r"\bimport\s+virtual_ant\b|\bfrom\s+virtual_ant\b", content):
-            modules.append("virtual_ant")
-        return modules
-
-    def _validate(self, out_dir: Path, commands: list[str]) -> dict[str, Any]:
-        outputs: list[dict[str, Any]] = []
-        for cmd in commands:
-            normalized = _normalize_command(cmd)
-            result = self.env.execute(normalized, cwd=str(out_dir), timeout=self.config.validate_timeout_s)
-            outputs.append({"command": cmd, **result})
-            if self._trace:
-                self._trace.write(
-                    "bash_validate",
-                    {"command": normalized, "returncode": result.get("returncode"), "output": result.get("output", "")},
-                )
-            if int(result.get("returncode", 0)) != 0:
-                break
-        ok = bool(outputs) and all(int(r.get("returncode", 0)) == 0 for r in outputs) and len(outputs) == len(commands)
-        return {"results": outputs, "ok": ok}
-
-    def _judge(self, *, description: str, validation: dict[str, Any], out_dir: Path, iteration: int) -> dict[str, str]:
-        system = render_prompt("generate_validate", "judge_system")
+    def _llm_feedback_from_log(
+        self,
+        *,
+        description: str,
+        kg: dict[str, Any] | None,
+        out_dir: Path,
+        iteration: int,
+        log_content: str,
+        score: float,
+    ) -> str:
+        system = render_prompt("generate_validate", "sa_feedback_system")
         user = render_prompt(
             "generate_validate",
-            "judge_user",
+            "sa_feedback_user",
             task=description,
-            out_dir=str(out_dir),
+            kg=kg or {},
             iteration=iteration,
-            validation_results=validation,
+            score=score,
+            log_content=log_content,
+            actions_file_path=self.config.actions_file_path,
         )
-        judge_messages = [
+        messages = [
             {"role": "system", "content": system},
             {"role": "user", "content": user},
         ]
-        raw_msg = self.model.query(judge_messages)
+        raw_msg = self.model.query(messages)
         raw = raw_msg["content"]
         if self._trace:
             self._trace.write(
-                "llm_judge",
+                "llm_sa_feedback",
                 {
                     "iteration": iteration,
-                    "messages": judge_messages,
+                    "messages": messages,
                     "raw_response": raw,
                 },
             )
-        verdict = _extract_json_payload(raw)
-        feedback = str(verdict.get("feedback", "")).strip()
-        status = "pass" if bool(validation.get("ok")) else "fail"
-        if status == "fail" and not feedback:
-            feedback = "Fix validation failures."
+        payload = _extract_json_payload(raw)
+        feedback = str(payload.get("feedback", "")).strip()
+        if not feedback:
+            feedback = "Use the log to adjust actions for better maze coverage."
+        self._append_jsonl(
+            out_dir / ".sa" / "sa_feedback.jsonl",
+            {
+                "iteration": iteration,
+                "score": score,
+                "feedback": feedback,
+                "log_path": self.config.output_log_path,
+                "log_content": log_content,
+            },
+        )
         if self._trace:
-            self._trace.write("iteration_end", {"iteration": iteration, "status": status, "feedback": feedback})
-        return {"status": status, "feedback": feedback}
+            self._trace.write("iteration_end", {"iteration": iteration, "score": score, "feedback": feedback})
+        return feedback
+
+    def _append_jsonl(self, path: Path, payload: dict[str, Any]) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        line = json.dumps(payload, ensure_ascii=True) + "\n"
+        if path.exists():
+            path.write_text(path.read_text(encoding="utf-8") + line, encoding="utf-8")
+        else:
+            path.write_text(line, encoding="utf-8")
 
 
-__all__ = ["GenerateValidateAgent", "GenerateValidateConfig", "ValidationPlan"]
+__all__ = ["GenerateValidateAgent", "GenerateValidateConfig"]
 

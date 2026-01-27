@@ -1,9 +1,0 @@
-# Example brain file for Michael the curious ant
-# Lines are simple commands; RP n t repeats the next n commands t times.
-MARK
-MOVE_R
-PUSH
-RP 2 3
-MOVE_F
-MOVE_L
-# End

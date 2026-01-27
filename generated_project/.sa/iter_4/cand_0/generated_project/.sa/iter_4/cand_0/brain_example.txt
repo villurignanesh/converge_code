@@ -1,9 +1,0 @@
-# Example brain file for Michael (the virtual ant)
-# simple commands and an RP example
-MARK
-MOVE_R
-RP 2 3
-MOVE_F
-MOVE_L
-CJPI
-# end

@@ -1,8 +1,0 @@
-# Minimal maze placeholder
-# The real project expects a maze file; for tests we provide a simple placeholder.
-########
-#......#
-#..B...#
-#..P...#
-#......#
-########
