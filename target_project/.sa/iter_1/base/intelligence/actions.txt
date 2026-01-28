@@ -1,0 +1,12 @@
+# Minimal demo actions
+MARK
+MOVE_R
+MOVE_R
+MOVE_F
+CWL
+CJPI
+PUSH
+MOVE_L
+MOVE_L
+PEEK
+BACKTRACK

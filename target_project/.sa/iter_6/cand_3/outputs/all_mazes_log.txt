@@ -1,0 +1,164 @@
+AVERAGESCORE: 0.00
+MAZE1: 0
+MAZE2: 0
+MAZE3: 0
+
+MAZE1 OUTPUT:
+INIT: start at (0,0)
+BEGIN EXECUTION
+CONFIG: max_steps=1000 max_stack=64
+INSTRUCTIONS: 23
+ACTION: PUSH
+POS: (0,0)
+ACTION: PUSH
+POS: (0,0)
+ACTION: MARK
+POS: (0,0)
+ACTION: MOVE_R
+EVENT: collected book (books=1)
+POS: (0,1)
+ACTION: MOVE_R
+POS: (0,2)
+ACTION: PUSH
+POS: (0,2)
+ACTION: MOVE_R
+POS: (0,3)
+ACTION: MOVE_R
+POS: (0,4)
+ACTION: MARK
+POS: (0,4)
+ACTION: MOVE_L
+POS: (0,3)
+ACTION: MOVE_R
+POS: (0,4)
+ACTION: MOVE_R
+POS: (0,5)
+ACTION: PEEK
+POS: (0,5)
+ACTION: POP
+POS: (0,5)
+ACTION: MOVE_R
+EVENT: collected book (books=2)
+POS: (0,6)
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: BACKTRACK
+POS: (0,2)
+ACTION: MOVE_L
+POS: (0,1)
+ACTION: MOVE_R
+POS: (0,2)
+ACTION: CLEAR
+POS: (0,2)
+ACTION: MOVE_R
+POS: (0,3)
+ACTION: MARK
+POS: (0,3)
+END EXECUTION
+STATS: steps=21 puzzles=0 points=0 books=2
+
+MAZE2 OUTPUT:
+INIT: start at (8,8)
+BEGIN EXECUTION
+CONFIG: max_steps=1000 max_stack=64
+INSTRUCTIONS: 23
+ACTION: PUSH
+POS: (8,8)
+ACTION: PUSH
+POS: (8,8)
+ACTION: MARK
+POS: (8,8)
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: PUSH
+POS: (8,8)
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: MARK
+POS: (8,8)
+ACTION: MOVE_L
+EVENT: collected book (books=1)
+POS: (8,7)
+ACTION: MOVE_R
+POS: (8,8)
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: PEEK
+POS: (8,8)
+ACTION: POP
+POS: (8,8)
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: BACKTRACK
+POS: (8,8)
+ACTION: MOVE_L
+POS: (8,7)
+ACTION: MOVE_R
+POS: (8,8)
+ACTION: CLEAR
+POS: (8,8)
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: MARK
+POS: (8,8)
+END EXECUTION
+STATS: steps=14 puzzles=0 points=0 books=1
+
+MAZE3 OUTPUT:
+INIT: start at (8,9)
+BEGIN EXECUTION
+CONFIG: max_steps=1000 max_stack=64
+INSTRUCTIONS: 23
+ACTION: PUSH
+POS: (8,9)
+ACTION: PUSH
+POS: (8,9)
+ACTION: MARK
+POS: (8,9)
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: PUSH
+POS: (8,9)
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: MARK
+POS: (8,9)
+ACTION: MOVE_L
+EVENT: collected book (books=1)
+POS: (8,8)
+ACTION: MOVE_R
+POS: (8,9)
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: PEEK
+POS: (8,9)
+ACTION: POP
+POS: (8,9)
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: BACKTRACK
+POS: (8,9)
+ACTION: MOVE_L
+POS: (8,8)
+ACTION: MOVE_R
+POS: (8,9)
+ACTION: CLEAR
+POS: (8,9)
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: MARK
+POS: (8,9)
+END EXECUTION
+STATS: steps=14 puzzles=0 points=0 books=1

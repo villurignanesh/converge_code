@@ -27,6 +27,7 @@ class GenerateValidateConfig:
     include_agent_behavior_templates: bool = True
     actions_file_path: str = "intelligence/actions.txt"
     output_log_path: str = "outputs/all_mazes_log.txt"
+    maze_examples_path: str = "src/maze examples.txt"
 
 
 class GenerateValidateAgent:
@@ -82,7 +83,6 @@ class GenerateValidateAgent:
                 best_log = log_content
                 best_run = effective_run
             feedback = self._llm_feedback_from_log(
-                description=description,
                 kg=kg,
                 out_dir=out_dir,
                 iteration=i,
@@ -317,6 +317,12 @@ class GenerateValidateAgent:
             return ""
         return log_path.read_text(encoding="utf-8", errors="ignore")
 
+    def _read_maze_examples(self) -> str:
+        maze_path = Path(self.config.maze_examples_path)
+        if not maze_path.exists():
+            return ""
+        return maze_path.read_text(encoding="utf-8", errors="ignore")
+
     def _sa_temperature(self, iteration: int) -> float:
         temp = self.config.sa_temperature * (self.config.sa_alpha ** max(iteration - 1, 0))
         return max(temp, self.config.sa_min_temperature)
@@ -339,7 +345,6 @@ class GenerateValidateAgent:
     def _llm_feedback_from_log(
         self,
         *,
-        description: str,
         kg: dict[str, Any] | None,
         out_dir: Path,
         iteration: int,
@@ -350,12 +355,12 @@ class GenerateValidateAgent:
         user = render_prompt(
             "generate_validate",
             "sa_feedback_user",
-            task=description,
             kg=kg or {},
             iteration=iteration,
             score=score,
             log_content=log_content,
             actions_file_path=self.config.actions_file_path,
+            maze_examples=self._read_maze_examples(),
         )
         messages = [
             {"role": "system", "content": system},
