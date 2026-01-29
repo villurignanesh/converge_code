@@ -1,0 +1,7 @@
+{"iteration": 1, "candidate_id": 0, "score": 16.67, "run_command": "sh ./run_all_mazes.sh"}
+{"iteration": 2, "candidate_id": 0, "score": 10.0, "run_command": "sh ./run_all_mazes.sh"}
+{"iteration": 3, "candidate_id": 1, "score": 6.67, "run_command": "sh ./run_all_mazes.sh"}
+{"iteration": 4, "candidate_id": 2, "score": 10.0, "run_command": "sh ./run_all_mazes.sh"}
+{"iteration": 5, "candidate_id": 2, "score": 20.0, "run_command": "sh ./run_all_mazes.sh"}
+{"iteration": 6, "candidate_id": 0, "score": 3.33, "run_command": "sh ./run_all_mazes.sh"}
+{"iteration": 7, "candidate_id": 1, "score": 16.67, "run_command": "sh ./run_all_mazes.sh"}

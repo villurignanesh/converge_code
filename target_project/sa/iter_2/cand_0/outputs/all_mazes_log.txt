@@ -1,0 +1,338 @@
+AVERAGESCORE: 10.00
+MAZE1: 10
+MAZE2: 10
+MAZE3: 10
+
+MAZE1 OUTPUT:
+INIT: start at (0,0)
+BEGIN EXECUTION
+CONFIG: max_steps=1000 max_stack=64
+INSTRUCTIONS: 6
+ACTION: MOVE_R
+EVENT: collected book (books=1)
+POS: (0,1)
+ACTION: MOVE_R
+POS: (0,2)
+ACTION: MOVE_R
+POS: (0,3)
+ACTION: MOVE_R
+POS: (0,4)
+ACTION: CWF
+ITCH: dir=2 distance=0
+POS: (0,4)
+ACTION: CJPI
+WARN: no itch to act on; jump ignored
+POS: (0,4)
+ACTION: MOVE_L
+POS: (0,3)
+ACTION: CWF
+ITCH: dir=2 distance=7
+POS: (0,3)
+ACTION: CJPI
+POS: (1,3)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+ACTION: CWF
+ITCH: dir=2 distance=6
+POS: (1,3)
+ACTION: CJPI
+EVENT: solved puzzle (+10 points, total=10)
+POS: (2,3)
+ACTION: MOVE_L
+POS: (2,2)
+ACTION: CWF
+ITCH: dir=2 distance=0
+POS: (2,2)
+ACTION: CJPI
+WARN: no itch to act on; jump ignored
+POS: (2,2)
+ACTION: MOVE_L
+POS: (2,1)
+ACTION: CWF
+ITCH: dir=2 distance=3
+POS: (2,1)
+ACTION: CJPI
+POS: (3,1)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+ACTION: CWF
+ITCH: dir=2 distance=2
+POS: (3,1)
+ACTION: CJPI
+POS: (4,1)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+ACTION: CWF
+ITCH: dir=2 distance=1
+POS: (4,1)
+ACTION: CJPI
+POS: (5,1)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+ACTION: CWF
+ITCH: dir=2 distance=0
+POS: (5,1)
+ACTION: CJPI
+WARN: no itch to act on; jump ignored
+POS: (5,1)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+ACTION: CWF
+ITCH: dir=2 distance=0
+POS: (5,1)
+ACTION: CJPI
+WARN: no itch to act on; jump ignored
+POS: (5,1)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+ACTION: CWF
+ITCH: dir=2 distance=0
+POS: (5,1)
+ACTION: CJPI
+WARN: no itch to act on; jump ignored
+POS: (5,1)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+ACTION: CWF
+ITCH: dir=2 distance=0
+POS: (5,1)
+ACTION: CJPI
+WARN: no itch to act on; jump ignored
+POS: (5,1)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+ACTION: CWF
+ITCH: dir=2 distance=0
+POS: (5,1)
+ACTION: CJPI
+WARN: no itch to act on; jump ignored
+POS: (5,1)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+END EXECUTION
+STATS: steps=31 puzzles=1 points=10 books=0
+
+MAZE2 OUTPUT:
+INIT: start at (0,0)
+BEGIN EXECUTION
+CONFIG: max_steps=1000 max_stack=64
+INSTRUCTIONS: 6
+ACTION: MOVE_R
+POS: (0,1)
+ACTION: MOVE_R
+EVENT: collected book (books=1)
+POS: (0,2)
+ACTION: MOVE_R
+POS: (0,3)
+ACTION: MOVE_R
+POS: (0,4)
+ACTION: CWF
+ITCH: dir=2 distance=4
+POS: (0,4)
+ACTION: CJPI
+POS: (1,4)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+ACTION: CWF
+ITCH: dir=2 distance=3
+POS: (1,4)
+ACTION: CJPI
+EVENT: solved puzzle (+10 points, total=10)
+POS: (2,4)
+ACTION: MOVE_L
+EVENT: puzzle found but no books
+POS: (2,3)
+ACTION: CWF
+ITCH: dir=2 distance=0
+POS: (2,3)
+ACTION: CJPI
+WARN: no itch to act on; jump ignored
+POS: (2,3)
+ACTION: MOVE_L
+POS: (2,2)
+ACTION: CWF
+ITCH: dir=2 distance=4
+POS: (2,2)
+ACTION: CJPI
+POS: (3,2)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+ACTION: CWF
+ITCH: dir=2 distance=3
+POS: (3,2)
+ACTION: CJPI
+EVENT: puzzle found but no books
+POS: (4,2)
+ACTION: MOVE_L
+POS: (4,1)
+ACTION: CWF
+ITCH: dir=2 distance=0
+POS: (4,1)
+ACTION: CJPI
+WARN: no itch to act on; jump ignored
+POS: (4,1)
+ACTION: MOVE_L
+EVENT: collected book (books=1)
+POS: (4,0)
+ACTION: CWF
+ITCH: dir=2 distance=0
+POS: (4,0)
+ACTION: CJPI
+WARN: no itch to act on; jump ignored
+POS: (4,0)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+ACTION: CWF
+ITCH: dir=2 distance=0
+POS: (4,0)
+ACTION: CJPI
+WARN: no itch to act on; jump ignored
+POS: (4,0)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+ACTION: CWF
+ITCH: dir=2 distance=0
+POS: (4,0)
+ACTION: CJPI
+WARN: no itch to act on; jump ignored
+POS: (4,0)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+ACTION: CWF
+ITCH: dir=2 distance=0
+POS: (4,0)
+ACTION: CJPI
+WARN: no itch to act on; jump ignored
+POS: (4,0)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+ACTION: CWF
+ITCH: dir=2 distance=0
+POS: (4,0)
+ACTION: CJPI
+WARN: no itch to act on; jump ignored
+POS: (4,0)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+ACTION: CWF
+ITCH: dir=2 distance=0
+POS: (4,0)
+ACTION: CJPI
+WARN: no itch to act on; jump ignored
+POS: (4,0)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+END EXECUTION
+STATS: steps=32 puzzles=1 points=10 books=1
+
+MAZE3 OUTPUT:
+INIT: start at (0,0)
+BEGIN EXECUTION
+CONFIG: max_steps=1000 max_stack=64
+INSTRUCTIONS: 6
+ACTION: MOVE_R
+EVENT: collected book (books=1)
+POS: (0,1)
+ACTION: MOVE_R
+POS: (0,2)
+ACTION: MOVE_R
+POS: (0,3)
+ACTION: MOVE_R
+POS: (0,4)
+ACTION: CWF
+ITCH: dir=2 distance=6
+POS: (0,4)
+ACTION: CJPI
+POS: (1,4)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+ACTION: CWF
+ITCH: dir=2 distance=5
+POS: (1,4)
+ACTION: CJPI
+EVENT: solved puzzle (+10 points, total=10)
+POS: (2,4)
+ACTION: MOVE_L
+EVENT: puzzle found but no books
+POS: (2,3)
+ACTION: CWF
+ITCH: dir=2 distance=1
+POS: (2,3)
+ACTION: CJPI
+POS: (3,3)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+ACTION: CWF
+ITCH: dir=2 distance=0
+POS: (3,3)
+ACTION: CJPI
+WARN: no itch to act on; jump ignored
+POS: (3,3)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+ACTION: CWF
+ITCH: dir=2 distance=0
+POS: (3,3)
+ACTION: CJPI
+WARN: no itch to act on; jump ignored
+POS: (3,3)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+ACTION: CWF
+ITCH: dir=2 distance=0
+POS: (3,3)
+ACTION: CJPI
+WARN: no itch to act on; jump ignored
+POS: (3,3)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+ACTION: CWF
+ITCH: dir=2 distance=0
+POS: (3,3)
+ACTION: CJPI
+WARN: no itch to act on; jump ignored
+POS: (3,3)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+ACTION: CWF
+ITCH: dir=2 distance=0
+POS: (3,3)
+ACTION: CJPI
+WARN: no itch to act on; jump ignored
+POS: (3,3)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+ACTION: CWF
+ITCH: dir=2 distance=0
+POS: (3,3)
+ACTION: CJPI
+WARN: no itch to act on; jump ignored
+POS: (3,3)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+ACTION: CWF
+ITCH: dir=2 distance=0
+POS: (3,3)
+ACTION: CJPI
+WARN: no itch to act on; jump ignored
+POS: (3,3)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+ACTION: CWF
+ITCH: dir=2 distance=0
+POS: (3,3)
+ACTION: CJPI
+WARN: no itch to act on; jump ignored
+POS: (3,3)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+ACTION: CWF
+ITCH: dir=2 distance=0
+POS: (3,3)
+ACTION: CJPI
+WARN: no itch to act on; jump ignored
+POS: (3,3)
+ACTION: MOVE_L
+BLOCKED: wall or out of bounds
+END EXECUTION
+STATS: steps=29 puzzles=1 points=10 books=0

@@ -1,0 +1,7 @@
+RP 1 5
+MOVE_R
+RP 6 1
+MOVE_L
+RP 2 12
+CWF
+CJPI

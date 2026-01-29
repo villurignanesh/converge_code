@@ -1,0 +1,10 @@
+# Move all the way to the right edge.
+CWR
+BJPI
+
+# Then sweep left; before each left step, check forward itch.
+# If forward is free, CJPI moves forward one cell; otherwise it is a no-op.
+RP 3 40
+CWF
+CJPI
+MOVE_L

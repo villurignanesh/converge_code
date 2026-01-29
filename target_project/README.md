@@ -22,6 +22,7 @@ From the repo root, run the generator to optimize `intelligence/actions.txt` usi
 ```sh
 python -m convergecode.run.generate "target_project/README.md" --out "target_project" --run-cmd "sh ./run_all_mazes.sh"
 ```
+Agent behavior templates are not used in this task, so no extra flags are needed.
 
 ## View the Output Log
 ```sh

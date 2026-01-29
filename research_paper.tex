@@ -1,0 +1,390 @@
+\documentclass[10pt,conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+\title{Conference Paper Title*\\
+{\footnotesize \textsuperscript{*}Note: Sub-titles are not captured in Xplore and
+should not be used}
+\thanks{Identify applicable funding agency here. If none, delete this.}
+}
+
+\author{\IEEEauthorblockN{1\textsuperscript{st} Given Name Surname}
+\IEEEauthorblockA{\textit{dept. name of organization (of Aff.)} \\
+\textit{name of organization (of Aff.)}\\
+City, Country \\
+email address or ORCID}
+\and
+\IEEEauthorblockN{2\textsuperscript{nd} Given Name Surname}
+\IEEEauthorblockA{\textit{dept. name of organization (of Aff.)} \\
+\textit{name of organization (of Aff.)}\\
+City, Country \\
+email address or ORCID}
+\and
+\IEEEauthorblockN{3\textsuperscript{rd} Given Name Surname}
+\IEEEauthorblockA{\textit{dept. name of organization (of Aff.)} \\
+\textit{name of organization (of Aff.)}\\
+City, Country \\
+email address or ORCID}
+\and
+\IEEEauthorblockN{4\textsuperscript{th} Given Name Surname}
+\IEEEauthorblockA{\textit{dept. name of organization (of Aff.)} \\
+\textit{name of organization (of Aff.)}\\
+City, Country \\
+email address or ORCID}
+\and
+\IEEEauthorblockN{5\textsuperscript{th} Given Name Surname}
+\IEEEauthorblockA{\textit{dept. name of organization (of Aff.)} \\
+\textit{name of organization (of Aff.)}\\
+City, Country \\
+email address or ORCID}
+\and
+\IEEEauthorblockN{6\textsuperscript{th} Given Name Surname}
+\IEEEauthorblockA{\textit{dept. name of organization (of Aff.)} \\
+\textit{name of organization (of Aff.)}\\
+City, Country \\
+email address or ORCID}
+}
+
+\maketitle
+
+\begin{abstract}
+This document is a model and instructions for \LaTeX.
+This and the IEEEtran.cls file define the components of your paper [title, text, heads, etc.]. *CRITICAL: Do Not Use Symbols, Special Characters, Footnotes, 
+or Math in Paper Title or Abstract.
+\end{abstract}
+
+\begin{IEEEkeywords}
+component, formatting, style, styling, insert
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{introduction}
+
+This document is a model and instructions for \LaTeX.
+Please observe the conference page limits. 
+
+\section{Motivation}
+\label{motivation}
+
+\subsection{Example 1: Maze navigation}
+\label{maze_problem}
+
+The description of the problem requires the devising of a maze navigation algorithm, so that an autonomous robot collects the maximum number of items. An item can be collected only after its specific key is first collected, and thus keys must be reached before the items. The robot can execute seventeen specific actions, like moving one position to the left, right, up, and down if there is no obstacle (e.g., a wall), marking a place and storing its position in the memory, checking if a place has a marking, aggressively jumping over a number of spots until reaching an obstacles, retrieving a stored position from the memory, loop instructions, and so on. The problem description requires developing an ``intelligence file'', which is the robot's algorithm, expressed using the seventeen instructions, to maximize the number of reached items while navigating the maze. 
+
+ChatGPT 5 was used to solve the problem. It correctly identified the main components of the design, like the scanner routines to read the maze file and the ``intelligence file'', and the routine that implements the seventeen instructions of the robot. However, the intelligence file, while correct in terms of being expressed only in terms of the seventeen instructions, used only about seven of them, and their execution could not offer effective traversals of different maze configurations.   
+
+Prompting ChatGPT to explain its reasoning for generating the ``intelligence file'' indicated that it used the concept of a backtracking algorithm, which attempts the four possible moves at each step, i.e. move left, right, up, and down, stores the current position of the robot in the memory, and backtracks if an impasse is reached, e.g., navigation cannot continue. However, the following issues were observed: (i)~the implementation of the ``intelligence files'' in terms of the robot actions did not match the conceptual backtracking algorithm, (ii)~the backtracking strategy was random, e.g., the robot would backtrack after every 200 moves independently of the effectiveness of its search or how the value was obtained, and (iii)~only seven of the robot actions were used, although the navigation could have benefited from other actions, too.  
+
+%Explain the results of the prompting loop
+
+
+\subsection{Example 2: Cross-coupled optimization}
+\label{multi_optimization_problem}
+
+The second problem description refers to a resource allocation system for managing disaster situations, e.g., the going down of the power grid servicing a neighborhood. The general goal is to optimize the number of patients treated by the neighborhood hospitals considering that each hospital has a number of surgical teams with different levels of expertise and efficiency and various energy storage options. In addition, the general optimization goal must be correlated with the way in which the companies that service the power grid organize the repair of damages to the power grid. Note that the general optimization goal (number of treated patients) is strongly coupled with two other optimization needs, the energy resources assigned to a surgical team (depending on its expertise and efficiency) and the sequence of addressing the damages depending on the available crews, so that the added energy benefits most the offered treatment. 
+
+ChatGPT could correctly generate code for all data management routines, including the description of the grid damages, surgery teams, and energy storage options of the hospitals. However, the three optimization algorithms were handled independently as the LLM could not understand that the solving of the problem requires to couple the three optimization methods, so that the decision of each method is linked to the decisions of the two other procedures. Prompting ChatGPT to explain its solution confirmed that this was the case. 
+
+
+\subsection{Summary of the LLM limitations for code generation}
+
+The limitations of the two examples stem from the fact that an LLM statically links the related concepts in a response without understanding the meaning (semantics) of the concepts for different situations and execution configurations. For example, the explanation produced for the first example indicated that the generation of the ``intelligence file'' had to address the fact that the robot did not include a conditional jump action. While, indeed, there was no explicit conditional jump, the meaning of a conditional jump can be accomplished by using two specific actions. The LLM was unable to understand this fact. 
+
+The LLM reasoning process first understood the approaches to be used for the various steps, such as using a backtracking method for the first example and various optimization algorithms for the second example. This step was correct in most of the cases. Then, the second step connected the instructions of the methods identified in step one to the outcomes of the supporting routines, like the four robot actions possible at each step as a way to exhaustively explore the solution space and the backtracking after 200 moves as an implementation of backtracking. However, an effective implementation would not only attempt to connect exploration to the textual description of the robot actions as provided in the problem description but also try to understand how different sequences of actions can offer more optimized exploration for certain specific maze structures. However, understanding these opportunities would require a characterization of the patterns (situations) that can occur during execution, hence, a dynamic interpretation depending on the conditions encountered at execution time. 
+
+This paper argues that this LLM limitation is conceptually similar to static parameter binding in the theory of programming languages~\cite{...}, in which the formal parameters of routines are connected at compile-time to the actual parameters of the function calls. For example, the call {\tt \small F(a, b);} applied to the function {\tt \small void F(int X, int Y) {...};} produces the function {\tt \small void F(int a, int b) {...};}, in which the occurrences of parameters {\tt \small X} and {\tt \small Y} are replaced by the actuals {\tt \small a} and {\tt \small b} at compile time. This creates a new textual description of the function {\tt \small F}. There is no interpretation of the actuals {\tt \small a} and {\tt \small b}, e.g., their values, which can be done only at execution time. Using the LLM attention mechanism to generate responses is a static process too, as the involved matrices were fixed during LLM training and do not change during the problem solving. A solution is required to support a more in-depth understanding of the problem specifics as a static interpretation of a problem description is insufficient. 
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=0.5\textwidth]{IJCNN_2026_1.eps}}
+\caption{Example of a figure caption.}
+\label{fig1}
+\vspace * {-0.2in}
+\end{figure}
+
+\section{Problem Description}
+
+This work describes {\em problem understanding} as finding the LLM context that supports correct and efficient solving of the problem. The LLM contexts are found through prompting strategies, e.g. through adaptive sequences of prompts.    
+
+The LLM context includes the activated attention layers, hence the context is characterized by the number of layers, their positions, and levels of activation. The context space is distributed and likely incorporates various levels of redundancy. Also, context finding should avoid incorrect or useless layers, and avoid getting stuck in a certain layer region, i.e. due to the nature of the LLM training. 
+%include figure to show the distributed contexts
+
+Problem understanding includes interpreting functional requirements, performance requirements (e.g., execution time, memory, power/energy consumption), constraints on code organization and data structures, required testing and edge cases, and future needs to maintain and modify the code~\cite{...}. 
+
+The design and implementation of the system architecture involves the identification of the related modules (components) and their functions, connecting the modules with each other, the identification of algorithmic approaches for each component, the decomposition of complex functions into simpler steps, and finally the implementation of the simpler steps~\cite{...}. 
+
+Finding the correct context for problem understanding and solving requires identifying the context layers that address the LLM limitations summarized in Section~II, including the static linking of the concepts and relations mentioned in the problem description. The meaning (semantics) of the components of the architecture must be interpreted in the correct context, which sometimes involves the meaning of other components too, as it was discussed for Example~1 (maze navigation) in Subsection~II.A. The meaning cannot be always reasoned out statically from the text of the problem description, instead it can be fully obtained only after executing the component, and observing the patterns of its behavior. 
+
+Figure~\ref{fig1} summarizes the four situations that can occur when deciding the meaning of a component. The four situations decide the procedure to identify the correct context for problem understanding and solving:
+\begin{enumerate}
+\item 
+{\em The fully independent case}: The meaning of a component is fully defined by its description and does not depend on other components. Figure~\ref{fig1}(a) shows component~$B$ providing inputs to component~$A$, however, the meaning of the two routines do not depend on each other. Their only connection is through the data they share. This is the case of the two scanner routines in Example~1, as their meaning does not depend on another routine, hence are independent. The following equation gives a formal description of the situation: 
+\begin{equation}
+\mathcal{M} (A), \mathcal{M} (B) \nparallel \mathcal{M} (R), \forall R
+\label{eq1}
+\end{equation}
+The equation states that the meaning ($\mathcal{M})$) of components $A$ and $B$ are independent of the meaning of any routine~$R$ of the description or solution. 
+
+\item 
+{\em Sender related to the receiver}: As shown in Figure~\ref{fig1}(b), the meaning of component~$A$ (data sender/originator) depends on the semantics of the data receiver component~$B$. This is the case of the ``intelligence file'' generator routine in Example~1 (maze navigator) as the meaning of the generator, hence its actions, depend on the actions of the robot actions. The next equations offers a formal description of the situation: 
+\begin{equation}
+\mathcal{M} (A) \propto \mathcal{M}(B); \mathcal{M} (B) \nparallel \mathcal{M} (R), \forall R
+\label{eq2}
+\end{equation}
+The meaning of component~$A$ is related ($\propto$) to the meaning of component $B$, but the meaning of $B$ is independent of the meaning of any routine~$R$. 
+
+\item 
+{\em Receiver related to the sender}: Figure~\ref{fig1}(c) depicts this case. The situation is similar to the previous case, but now the meaning of the data receiving component depends on the meaning of the data generating component. The next equation presents the case: 
+\begin{equation}
+\mathcal{M} (B) \propto \mathcal{M}(A); \mathcal{M} (A) \nparallel \mathcal{M} (R), \forall R
+\label{eq3}
+\end{equation}
+
+\item 
+{\em Cross-correlated sender and receiver}: As shown in Figure~\ref{fig1}(d), the meanings of the components~$A$ and~$B$ depend on each other. Hence:
+\begin{equation}
+\mathcal{M} (B) \propto \mathcal{M}(A); \mathcal{M} (A) \propto \mathcal{M} (B)
+\label{eq4}
+\end{equation}
+\end{enumerate}
+Figure~\ref{fig1}(e) presents the meaning dependencies for Example~1 (maze navigator) in Section~II, and Figure~\ref{fig1}(f) shows the meaning dependencies of the three optimization routines in Example~2 (cross-coupled optimization). Finally, Figure~\ref{fig1}(g) illustrates the general case for defining the meaning of routines. In addition to the four cases, the implementation might require additional components, like routine~$aux$, not mentioned in the description, but which are needed for the bridging between components. Context finding should isolate the attention layers depending on the meaning relations described in the graph. 
+
+
+\section{Implementation}
+
+As discussed in Section~\ref{motivation}, the LLM-generated code correctly captures the structure of the maze project, but the ``intelligence file'' is not competitive across maze configurations. Our implementation, \emph{ConvergeCode}, treats the intelligence file as the optimization target and wraps the LLM code generation inside a search loop. The loop is a simulated annealing (SA) process with a generation agent and a validation agent: the generation agent proposes multiple candidate intelligence files, the validation agent executes them on the maze suite and produces structured feedback, and SA selects the candidate to carry forward based on the score and a temperature schedule that balances exploitation and exploration. This transforms a static, one-shot solution into an iterative refinement process where execution traces directly guide the next prompt.
+
+The optimization core is constant across problems, but the maze problem defines concrete inputs, objectives, and evaluation protocols. We therefore describe the maze-specific setup below; the corresponding prompts are included in Appendix~\cite{appendix}.
+
+i. inputs to the generation agent:
+For the maze algorithm \cite{maze_problem}, the prompt contains: (a) a concise problem summary and the action semantics of the seventeen instructions, (b) a candidate intelligence file, (c) representative maze examples, (d) execution logs that capture traversal traces and item collection, and (e) the validation feedback that highlights failure modes and missed opportunities. This bundle provides both semantic constraints (instruction set) and behavioral evidence (traces) for the next candidate.
+
+ii. cost function:
+For the maze algorithm \cite{maze_problem}, the score is the total number of items collected across mazes, normalized by the number of mazes and penalized for runs that terminate early or enter unproductive loops. SA uses the average score to compare candidates across iterations.
+
+iii. evaluation:
+For the maze problem, the validation agent executes each candidate on the three provided mazes and returns structured feedback: item coverage, path redundancy, failure points, and instruction-level issues (e.g., wasted jumps or ineffective markings). This feedback is appended to the next generation prompt, closing the loop between execution and synthesis.
+
+
+\subsection{Knowledge Graph Generation}
+
+The goal of the knowledge graph (KG) is to turn the informal English description of the cross--coupled optimization problem into a precise, machine--manipulable representation of the system architecture, requirements, and constraints. In our implementation, the KG is not an external artifact added for visualization, but a semantic layer that mediates between the textual problem description and the three interacting optimization algorithms.
+
+We start from a project description file that combines the original problem statement, our own design notes, and the domain constraints (e.g., ticket database structure, hospital teams, backup capacities, evaluation metrics).
+
+\textbf{Step 1: Clustering the problem description.}
+First, the LLM is prompted to partition the text into four conceptual buckets:
+\begin{itemize}
+  \item \emph{Structure}: modules, subsystems, interfaces, and data flows (e.g., ticket database, hospital database, crew dispatcher, power optimizer).
+  \item \emph{Requirements}: functional and non--functional requirements, including the definition of the score and evaluation metrics.
+  \item \emph{Constraints and assumptions}: limits on power, backup capacities, number of crews, and any coupling constraints between subsystems.
+  \item \emph{Process and artifacts}: input files, expected outputs, scripts, and evaluation procedures.
+\end{itemize}
+The LLM is required to return only valid JSON with four lists of short phrases, so that this step behaves as a ``semantic pre--parser.'' The result is a coarse, but useful, separation between architectural elements, objectives, and constraints.
+
+\textbf{Step 2: KG node and edge extraction.}
+In the second step, the clustered summary and the original text are given to the LLM with a strict schema for the KG. Nodes are required to have the form
+\[
+\text{node} = (\text{id}, \text{label}, \text{type}, \text{attributes}),
+\]
+where \texttt{type} is constrained to a small ontology:
+\emph{System}, \emph{Module}, \emph{Requirement}, \emph{Constraint}, \emph{Artifact}, \emph{Interface}, \emph{Assumption}, and \emph{Other}. Each node also carries attributes such as a \emph{kind} tag (driver, constraint, functional, structural, etc.) and a short \emph{notes} field. Edges connect pairs of nodes and are typed as
+\emph{implements}, \emph{satisfies}, \emph{constrains}, \emph{communicates\_with}, \emph{depends\_on}, or \emph{realized\_by}, with a \emph{strength} label (\emph{hard} vs.~\emph{soft}) and an \emph{evidence} string that must quote or faithfully paraphrase the source text.
+
+The extractor enforces several important properties. First, labels and types are canonicalized so that repeated mentions of the same concept (e.g., ``crew dispatching'' vs.\ ``crew optimizer'') collapse to a single node. Second, edges marked as \emph{hard} are reserved for structural and constraint relations that affect algorithm design, while \emph{soft} edges capture looser semantic associations that may still be useful for prompting. Third, any node that is not explicitly grounded in the description must carry an ``inferred from~X'' note in its evidence, making implicit assumptions audible and reviewable rather than hidden in the LLM.
+
+\textbf{Use of the KG in the optimization pipeline.}
+The resulting KG is stored as JSON and is further processed in two ways. At the MCP server level, the KG guides the generation of a validation specification: the nodes and edges labeled as constraints and requirements are traversed to derive corner cases and invariants (e.g., bounds on customer hours, consistency between ticket and hospital databases). At the code--improvement level, a focused textual summary of the subgraph related to power, tickets, hospitals, and crews is embedded directly into the prompt that asks the LLM to propose new algorithms for the power and crew optimizers. In this way, the KG induces an explicit mapping
+\[
+\mathcal{M}_\text{text} \rightarrow \mathcal{M}_\text{KG} \rightarrow \mathcal{M}_\text{code},
+\]
+where the intermediate representation $\mathcal{M}_\text{KG}$ makes the meaning relations between components (modules, requirements, constraints) explicit before any code is generated.
+
+Conceptually, this KG generation step addresses precisely the limitation discussed in Section~II: instead of relying on a purely static, token--level attention pattern, we force the LLM to construct and expose a structured semantics of the problem domain. This structured semantics is then used to drive both the testing specification and the search space of candidate optimization algorithms.
+
+
+\subsection{Equations}
+Number equations consecutively. To make your 
+equations more compact, you may use the solidus (~/~), the exp function, or 
+appropriate exponents. Italicize Roman symbols for quantities and variables, 
+but not Greek symbols. Use a long dash rather than a hyphen for a minus 
+sign. Punctuate equations with commas or periods when they are part of a 
+sentence, as in:
+
+
+Be sure that the 
+symbols in your equation have been defined before or immediately following 
+the equation. Use ``\eqref{eq}'', not ``Eq.~\eqref{eq}'' or ``equation \eqref{eq}'', except at 
+the beginning of a sentence: ``Equation \eqref{eq} is . . .''
+
+\subsection{\LaTeX-Specific Advice}
+
+Please use ``soft'' (e.g., \verb|\eqref{Eq}|) cross references instead
+of ``hard'' references (e.g., \verb|(1)|). That will make it possible
+to combine sections, add equations, or change the order of figures or
+citations without having to go through the file line by line.
+
+Please don't use the \verb|{eqnarray}| equation environment. Use
+\verb|{align}| or \verb|{IEEEeqnarray}| instead. The \verb|{eqnarray}|
+environment leaves unsightly spaces around relation symbols.
+
+Please note that the \verb|{subequations}| environment in {\LaTeX}
+will increment the main equation counter even when there are no
+equation numbers displayed. If you forget that, you might write an
+article in which the equation numbers skip from (17) to (20), causing
+the copy editors to wonder if you've discovered a new method of
+counting.
+
+{\BibTeX} does not work by magic. It doesn't get the bibliographic
+data from thin air but from .bib files. If you use {\BibTeX} to produce a
+bibliography you must send the .bib files. 
+
+{\LaTeX} can't read your mind. If you assign the same label to a
+subsubsection and a table, you might find that Table I has been cross
+referenced as Table IV-B3. 
+
+{\LaTeX} does not have precognitive abilities. If you put a
+\verb|\label| command before the command that updates the counter it's
+supposed to be using, the label will pick up the last counter to be
+cross referenced instead. In particular, a \verb|\label| command
+should not go before the caption of a figure or a table.
+
+Do not use \verb|\nonumber| inside the \verb|{array}| environment. It
+will not stop equation numbers inside \verb|{array}| (there won't be
+any anyway) and it might stop a wanted equation number in the
+surrounding equation.
+
+\subsection{Some Common Mistakes}\label{SCM}
+\begin{itemize}
+\item The word ``data'' is plural, not singular.
+\item The subscript for the permeability of vacuum $\mu_{0}$, and other common scientific constants, is zero with subscript formatting, not a lowercase letter ``o''.
+\item In American English, commas, semicolons, periods, question and exclamation marks are located within quotation marks only when a complete thought or name is cited, such as a title or full quotation. When quotation marks are used, instead of a bold or italic typeface, to highlight a word or phrase, punctuation should appear outside of the quotation marks. A parenthetical phrase or statement at the end of a sentence is punctuated outside of the closing parenthesis (like this). (A parenthetical sentence is punctuated within the parentheses.)
+\item A graph within a graph is an ``inset'', not an ``insert''. The word alternatively is preferred to the word ``alternately'' (unless you really mean something that alternates).
+\item Do not use the word ``essentially'' to mean ``approximately'' or ``effectively''.
+\item In your paper title, if the words ``that uses'' can accurately replace the word ``using'', capitalize the ``u''; if not, keep using lower-cased.
+\item Be aware of the different meanings of the homophones ``affect'' and ``effect'', ``complement'' and ``compliment'', ``discreet'' and ``discrete'', ``principal'' and ``principle''.
+\item Do not confuse ``imply'' and ``infer''.
+\item The prefix ``non'' is not a word; it should be joined to the word it modifies, usually without a hyphen.
+\item There is no period after the ``et'' in the Latin abbreviation ``et al.''.
+\item The abbreviation ``i.e.'' means ``that is'', and the abbreviation ``e.g.'' means ``for example''.
+\end{itemize}
+An excellent style manual for science writers is \cite{b7}.
+
+\subsection{Authors and Affiliations}
+\textbf{The class file is designed for, but not limited to, six authors.} A 
+minimum of one author is required for all conference articles. Author names 
+should be listed starting from left to right and then moving down to the 
+next line. This is the author sequence that will be used in future citations 
+and by indexing services. Names should not be listed in columns nor group by 
+affiliation. Please keep your affiliations as succinct as possible (for 
+example, do not differentiate among departments of the same organization).
+
+\subsection{Identify the Headings}
+Headings, or heads, are organizational devices that guide the reader through 
+your paper. There are two types: component heads and text heads.
+
+Component heads identify the different components of your paper and are not 
+topically subordinate to each other. Examples include Acknowledgments and 
+References and, for these, the correct style to use is ``Heading 5''. Use 
+``figure caption'' for your Figure captions, and ``table head'' for your 
+table title. Run-in heads, such as ``Abstract'', will require you to apply a 
+style (in this case, italic) in addition to the style provided by the drop 
+down menu to differentiate the head from the text.
+
+Text heads organize the topics on a relational, hierarchical basis. For 
+example, the paper title is the primary text head because all subsequent 
+material relates and elaborates on this one topic. If there are two or more 
+sub-topics, the next level head (uppercase Roman numerals) should be used 
+and, conversely, if there are not at least two sub-topics, then no subheads 
+should be introduced.
+
+\subsection{Figures and Tables}
+\paragraph{Positioning Figures and Tables} Place figures and tables at the top and 
+bottom of columns. Avoid placing them in the middle of columns. Large 
+figures and tables may span across both columns. Figure captions should be 
+below the figures; table heads should appear above the tables. Insert 
+figures and tables after they are cited in the text. Use the abbreviation 
+``Fig.~\ref{fig}'', even at the beginning of a sentence.
+
+\begin{table}[htbp]
+\caption{Table Type Styles}
+\begin{center}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Table}&\multicolumn{3}{|c|}{\textbf{Table Column Head}} \\
+\cline{2-4} 
+\textbf{Head} & \textbf{\textit{Table column subhead}}& \textbf{\textit{Subhead}}& \textbf{\textit{Subhead}} \\
+\hline
+copy& More table copy$^{\mathrm{a}}$& &  \\
+\hline
+\multicolumn{4}{l}{$^{\mathrm{a}}$Sample of a Table footnote.}
+\end{tabular}
+\label{tab1}
+\end{center}
+\end{table}
+
+
+
+Figure Labels: Use 8 point Times New Roman for Figure labels. Use words 
+rather than symbols or abbreviations when writing Figure axis labels to 
+avoid confusing the reader. As an example, write the quantity 
+``Magnetization'', or ``Magnetization, M'', not just ``M''. If including 
+units in the label, present them within parentheses. Do not label axes only 
+with units. In the example, write ``Magnetization (A/m)'' or ``Magnetization 
+\{A[m(1)]\}'', not just ``A/m''. Do not label axes with a ratio of 
+quantities and units. For example, write ``Temperature (K)'', not 
+``Temperature/K''.
+
+
+
+
+\section*{Acknowledgment}
+
+The preferred spelling of the word ``acknowledgment'' in America is without 
+an ``e'' after the ``g''. Avoid the stilted expression ``one of us (R. B. 
+G.) thanks $\ldots$''. Instead, try ``R. B. G. thanks$\ldots$''. Put sponsor 
+acknowledgments in the unnumbered footnote on the first page.
+
+\section*{References}
+
+Please number citations consecutively within brackets \cite{b1}. The 
+sentence punctuation follows the bracket \cite{b2}. Refer simply to the reference 
+number, as in \cite{b3}---do not use ``Ref. \cite{b3}'' or ``reference \cite{b3}'' except at 
+the beginning of a sentence: ``Reference \cite{b3} was the first $\ldots$''
+
+Number footnotes separately in superscripts. Place the actual footnote at 
+the bottom of the column in which it was cited. Do not put footnotes in the 
+abstract or reference list. Use letters for table footnotes.
+
+Unless there are six authors or more give all authors' names; do not use 
+``et al.''. Papers that have not been published, even if they have been 
+submitted for publication, should be cited as ``unpublished'' \cite{b4}. Papers 
+that have been accepted for publication should be cited as ``in press'' \cite{b5}. 
+Capitalize only the first word in a paper title, except for proper nouns and 
+element symbols.
+
+For papers published in translation journals, please give the English 
+citation first, followed by the original foreign-language citation \cite{b6}.
+
+\begin{thebibliography}{00}
+\bibitem{b1} G. Eason, B. Noble, and I. N. Sneddon, ``On certain integrals of Lipschitz-Hankel type involving products of Bessel functions,'' Phil. Trans. Roy. Soc. London, vol. A247, pp. 529--551, April 1955.
+\bibitem{b2} J. Clerk Maxwell, A Treatise on Electricity and Magnetism, 3rd ed., vol. 2. Oxford: Clarendon, 1892, pp.68--73.
+\bibitem{b3} I. S. Jacobs and C. P. Bean, ``Fine particles, thin films and exchange anisotropy,'' in Magnetism, vol. III, G. T. Rado and H. Suhl, Eds. New York: Academic, 1963, pp. 271--350.
+\bibitem{b4} K. Elissa, ``Title of paper if known,'' unpublished.
+\bibitem{b5} R. Nicole, ``Title of paper with only first word capitalized,'' J. Name Stand. Abbrev., in press.
+\bibitem{b6} Y. Yorozu, M. Hirano, K. Oka, and Y. Tagawa, ``Electron spectroscopy studies on magneto-optical media and plastic substrate interface,'' IEEE Transl. J. Magn. Japan, vol. 2, pp. 740--741, August 1987 [Digests 9th Annual Conf. Magnetics Japan, p. 301, 1982].
+\bibitem{b7} M. Young, The Technical Writer's Handbook. Mill Valley, CA: University Science, 1989.
+\end{thebibliography}
+\vspace{12pt}
+\color{red}
+IEEE conference templates contain guidance text for composing and formatting conference papers. Please ensure that all template text is removed from your conference paper prior to submission to the conference. Failure to remove the template text from your paper may result in your paper not being published.
+
+\end{document}

@@ -1,0 +1,275 @@
+AVERAGESCORE: 3.33
+MAZE1: 0
+MAZE2: 0
+MAZE3: 10
+
+MAZE1 OUTPUT:
+INIT: start at (0,0)
+BEGIN EXECUTION
+CONFIG: max_steps=1000 max_stack=64
+INSTRUCTIONS: 26
+ACTION: MOVE_R
+EVENT: collected book (books=1)
+POS: (0,1)
+ACTION: MOVE_R
+POS: (0,2)
+ACTION: MOVE_R
+POS: (0,3)
+ACTION: MOVE_R
+POS: (0,4)
+ACTION: MOVE_R
+POS: (0,5)
+ACTION: MOVE_R
+EVENT: collected book (books=2)
+POS: (0,6)
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: MOVE_L
+POS: (0,5)
+ACTION: MOVE_L
+POS: (0,4)
+ACTION: CWF
+ITCH: dir=2 distance=0
+POS: (0,4)
+ACTION: CJPI
+WARN: no itch to act on; jump ignored
+POS: (0,4)
+ACTION: MOVE_R
+POS: (0,5)
+ACTION: MOVE_R
+POS: (0,6)
+ACTION: MOVE_B
+BLOCKED: wall or out of bounds
+ACTION: MOVE_B
+BLOCKED: wall or out of bounds
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: MOVE_B
+BLOCKED: wall or out of bounds
+ACTION: MOVE_B
+BLOCKED: wall or out of bounds
+ACTION: MOVE_L
+POS: (0,5)
+ACTION: MOVE_L
+POS: (0,4)
+ACTION: MOVE_L
+POS: (0,3)
+ACTION: MOVE_L
+POS: (0,2)
+ACTION: MOVE_B
+BLOCKED: wall or out of bounds
+ACTION: MOVE_B
+BLOCKED: wall or out of bounds
+ACTION: MOVE_R
+POS: (0,3)
+ACTION: MOVE_R
+POS: (0,4)
+ACTION: MOVE_R
+POS: (0,5)
+ACTION: MOVE_R
+POS: (0,6)
+ACTION: MOVE_F
+BLOCKED: wall or out of bounds
+ACTION: MOVE_F
+BLOCKED: wall or out of bounds
+ACTION: MOVE_L
+POS: (0,5)
+ACTION: MOVE_L
+POS: (0,4)
+ACTION: MOVE_L
+POS: (0,3)
+ACTION: MOVE_L
+POS: (0,2)
+ACTION: MOVE_F
+BLOCKED: wall or out of bounds
+ACTION: MOVE_F
+BLOCKED: wall or out of bounds
+END EXECUTION
+STATS: steps=24 puzzles=0 points=0 books=2
+
+MAZE2 OUTPUT:
+INIT: start at (0,0)
+BEGIN EXECUTION
+CONFIG: max_steps=1000 max_stack=64
+INSTRUCTIONS: 26
+ACTION: MOVE_R
+POS: (0,1)
+ACTION: MOVE_R
+EVENT: collected book (books=1)
+POS: (0,2)
+ACTION: MOVE_R
+POS: (0,3)
+ACTION: MOVE_R
+POS: (0,4)
+ACTION: MOVE_R
+POS: (0,5)
+ACTION: MOVE_R
+EVENT: collected book (books=2)
+POS: (0,6)
+ACTION: MOVE_R
+POS: (0,7)
+ACTION: MOVE_L
+POS: (0,6)
+ACTION: MOVE_L
+POS: (0,5)
+ACTION: CWF
+ITCH: dir=2 distance=0
+POS: (0,5)
+ACTION: CJPI
+WARN: no itch to act on; jump ignored
+POS: (0,5)
+ACTION: MOVE_R
+POS: (0,6)
+ACTION: MOVE_R
+POS: (0,7)
+ACTION: MOVE_B
+BLOCKED: wall or out of bounds
+ACTION: MOVE_B
+BLOCKED: wall or out of bounds
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: MOVE_B
+BLOCKED: wall or out of bounds
+ACTION: MOVE_B
+BLOCKED: wall or out of bounds
+ACTION: MOVE_L
+POS: (0,6)
+ACTION: MOVE_L
+POS: (0,5)
+ACTION: MOVE_L
+POS: (0,4)
+ACTION: MOVE_L
+POS: (0,3)
+ACTION: MOVE_B
+BLOCKED: wall or out of bounds
+ACTION: MOVE_B
+BLOCKED: wall or out of bounds
+ACTION: MOVE_R
+POS: (0,4)
+ACTION: MOVE_R
+POS: (0,5)
+ACTION: MOVE_R
+POS: (0,6)
+ACTION: MOVE_R
+POS: (0,7)
+ACTION: MOVE_F
+BLOCKED: wall or out of bounds
+ACTION: MOVE_F
+BLOCKED: wall or out of bounds
+ACTION: MOVE_L
+POS: (0,6)
+ACTION: MOVE_L
+POS: (0,5)
+ACTION: MOVE_L
+POS: (0,4)
+ACTION: MOVE_L
+POS: (0,3)
+ACTION: MOVE_F
+BLOCKED: wall or out of bounds
+ACTION: MOVE_F
+BLOCKED: wall or out of bounds
+END EXECUTION
+STATS: steps=25 puzzles=0 points=0 books=2
+
+MAZE3 OUTPUT:
+INIT: start at (0,0)
+BEGIN EXECUTION
+CONFIG: max_steps=1000 max_stack=64
+INSTRUCTIONS: 26
+ACTION: MOVE_R
+EVENT: collected book (books=1)
+POS: (0,1)
+ACTION: MOVE_R
+POS: (0,2)
+ACTION: MOVE_R
+POS: (0,3)
+ACTION: MOVE_R
+POS: (0,4)
+ACTION: MOVE_R
+POS: (0,5)
+ACTION: MOVE_R
+POS: (0,6)
+ACTION: MOVE_R
+EVENT: collected book (books=2)
+POS: (0,7)
+ACTION: MOVE_L
+POS: (0,6)
+ACTION: MOVE_L
+POS: (0,5)
+ACTION: CWF
+ITCH: dir=2 distance=0
+POS: (0,5)
+ACTION: CJPI
+WARN: no itch to act on; jump ignored
+POS: (0,5)
+ACTION: MOVE_R
+POS: (0,6)
+ACTION: MOVE_R
+POS: (0,7)
+ACTION: MOVE_B
+BLOCKED: wall or out of bounds
+ACTION: MOVE_B
+BLOCKED: wall or out of bounds
+ACTION: MOVE_R
+POS: (0,8)
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: MOVE_R
+BLOCKED: wall or out of bounds
+ACTION: MOVE_B
+BLOCKED: wall or out of bounds
+ACTION: MOVE_B
+BLOCKED: wall or out of bounds
+ACTION: MOVE_L
+POS: (0,7)
+ACTION: MOVE_L
+POS: (0,6)
+ACTION: MOVE_L
+POS: (0,5)
+ACTION: MOVE_L
+POS: (0,4)
+ACTION: MOVE_B
+BLOCKED: wall or out of bounds
+ACTION: MOVE_B
+BLOCKED: wall or out of bounds
+ACTION: MOVE_R
+POS: (0,5)
+ACTION: MOVE_R
+POS: (0,6)
+ACTION: MOVE_R
+POS: (0,7)
+ACTION: MOVE_R
+POS: (0,8)
+ACTION: MOVE_F
+BLOCKED: wall or out of bounds
+ACTION: MOVE_F
+BLOCKED: wall or out of bounds
+ACTION: MOVE_L
+POS: (0,7)
+ACTION: MOVE_L
+POS: (0,6)
+ACTION: MOVE_L
+POS: (0,5)
+ACTION: MOVE_L
+POS: (0,4)
+ACTION: MOVE_F
+POS: (1,4)
+ACTION: MOVE_F
+EVENT: solved puzzle (+10 points, total=10)
+POS: (2,4)
+END EXECUTION
+STATS: steps=28 puzzles=1 points=10 books=1

@@ -81,9 +81,12 @@ Flags:
 ## SA logging (candidates + feedback)
 
 Each candidate is logged with its actions and performance:
-- `target_project/.sa/sa_candidates.jsonl` includes `iteration`, `candidate_id`, `score`, `actions_content`, and full `log_content`.
-- `target_project/.sa/sa_selected.jsonl` records the accepted candidate per iteration.
-- `target_project/.sa/sa_feedback.jsonl` records the LLM feedback used to guide the next iteration.
+- `target_project/sa/sa_candidates.jsonl` includes `iteration`, `candidate_id`, `score`, `actions_content`, and full `log_content`.
+- `target_project/sa/sa_selected.jsonl` records the accepted candidate per iteration.
+- `target_project/sa/sa_feedback.jsonl` records the LLM feedback used to guide the next iteration.
+- `target_project/greedy/greedy_candidates.jsonl` logs all candidates for greedy comparison.
+- `target_project/greedy/greedy_selected.jsonl` records the best-scoring candidate per iteration.
+- `target_project/greedy/greedy_feedback.jsonl` records the greedy feedback (shared if same as SA).
 
 ## Tracing / interpretability
 

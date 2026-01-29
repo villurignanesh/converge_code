@@ -2,551 +2,590 @@
   "nodes": [
     {
       "id": "N1",
-      "label": "make",
+      "label": "ant executable (./ant)",
       "type": "Module",
       "attributes": {
         "kind": "structural",
-        "notes": "build system invoked with 'make'"
+        "notes": "Command-line simulator that takes maze, intelligence, and output path"
       }
     },
     {
       "id": "N2",
-      "label": "./ant (ant executable)",
-      "type": "Module",
+      "label": "maze examples.txt",
+      "type": "Artifact",
       "attributes": {
         "kind": "structural",
-        "notes": "primary program that consumes maze and intelligence and emits a log"
+        "notes": "Maze file (may contain multiple mazes, example filename contains spaces)"
       }
     },
     {
       "id": "N3",
-      "label": "run_all_mazes.sh",
-      "type": "Module",
+      "label": "intelligence/actions.txt",
+      "type": "Artifact",
       "attributes": {
-        "kind": "structural",
-        "notes": "script that runs three mazes and appends average score"
+        "kind": "functional",
+        "notes": "Action list; editable to change the ant's actions"
       }
     },
     {
       "id": "N4",
-      "label": "convergecode generator (python -m convergecode.run.generate)",
-      "type": "Module",
+      "label": "outputs/basic_log.txt",
+      "type": "Artifact",
       "attributes": {
         "kind": "structural",
-        "notes": "optimizer/generator that uses simulated annealing and can invoke run_all_mazes.sh"
+        "notes": "Log produced by a single run of ./ant"
       }
     },
     {
       "id": "N5",
-      "label": "CLI invocation: ./ant \"maze\" \"intelligence\" \"output\"",
-      "type": "Interface",
+      "label": "run_all_mazes.sh",
+      "type": "Module",
       "attributes": {
-        "kind": "other",
-        "notes": "command-line interface pattern for running ./ant"
+        "kind": "structural",
+        "notes": "Script that runs all three mazes and appends average score"
       }
     },
     {
       "id": "N6",
-      "label": "--maze-index",
-      "type": "Interface",
+      "label": "outputs/all_mazes_log.txt",
+      "type": "Artifact",
       "attributes": {
-        "kind": "other",
-        "notes": "CLI option to select which maze (0-based)"
+        "kind": "structural",
+        "notes": "Log produced by running all three mazes; average appended"
       }
     },
     {
       "id": "N7",
-      "label": "--max-steps",
-      "type": "Interface",
+      "label": "convergecode generator (python -m convergecode.run.generate)",
+      "type": "Module",
       "attributes": {
-        "kind": "other",
-        "notes": "CLI option to override maximum number of steps"
+        "kind": "structural",
+        "notes": "Generator that optimizes intelligence/actions.txt using simulated annealing"
       }
     },
     {
       "id": "N8",
-      "label": "--max-size",
-      "type": "Interface",
+      "label": "Makefile (make)",
+      "type": "Artifact",
       "attributes": {
-        "kind": "other",
-        "notes": "CLI option to override ant memory stack size"
+        "kind": "structural",
+        "notes": "Build description used by `make`"
       }
     },
     {
       "id": "N9",
-      "label": "maze examples.txt",
-      "type": "Artifact",
+      "label": "Requirement: build with make",
+      "type": "Requirement",
       "attributes": {
-        "kind": "other",
-        "notes": "file containing multiple mazes"
+        "kind": "functional",
+        "notes": "Project must be buildable via `make`"
       }
     },
     {
       "id": "N10",
-      "label": "intelligence/actions.txt",
-      "type": "Artifact",
+      "label": "Requirement: run ./ant with maze,intelligence,output",
+      "type": "Requirement",
       "attributes": {
-        "kind": "other",
-        "notes": "action list used as intelligence for the ant"
+        "kind": "functional",
+        "notes": "CLI invocation requires three positional arguments (maze, intelligence, output)"
       }
     },
     {
       "id": "N11",
-      "label": "outputs/basic_log.txt",
-      "type": "Artifact",
+      "label": "Requirement: produce outputs/basic_log.txt",
+      "type": "Requirement",
       "attributes": {
-        "kind": "other",
-        "notes": "example output log produced by ./ant"
+        "kind": "functional",
+        "notes": "Single-run output log must be produced at given path"
       }
     },
     {
       "id": "N12",
-      "label": "outputs/all_mazes_log.txt",
-      "type": "Artifact",
+      "label": "Requirement: run_all_mazes.sh generates all_mazes_log.txt and appends average",
+      "type": "Requirement",
       "attributes": {
-        "kind": "other",
-        "notes": "log produced by run_all_mazes.sh with average appended"
+        "kind": "functional",
+        "notes": "Script must run three mazes and append an average score to outputs/all_mazes_log.txt"
       }
     },
     {
       "id": "N13",
-      "label": "target_project/README.md",
-      "type": "Artifact",
+      "label": "Requirement: optimize intelligence/actions.txt via convergecode",
+      "type": "Requirement",
       "attributes": {
-        "kind": "other",
-        "notes": "input to convergecode generator"
+        "kind": "functional",
+        "notes": "ConvergeCode generator must be able to optimize the actions file"
       }
     },
     {
       "id": "N14",
-      "label": "target_project (output directory)",
-      "type": "Artifact",
+      "label": "Interface: CLI options (--maze-index, --max-steps, --max-size)",
+      "type": "Interface",
       "attributes": {
         "kind": "other",
-        "notes": "directory produced by generator (--out)"
+        "notes": "Options supported by ./ant"
       }
     },
     {
       "id": "N15",
-      "label": "cat outputs/basic_log.txt (view command)",
-      "type": "Other",
+      "label": "Requirement: support --maze-index option",
+      "type": "Requirement",
       "attributes": {
-        "kind": "other",
-        "notes": "command used to view the output log"
+        "kind": "functional",
+        "notes": "--maze-index N selects which maze"
       }
     },
     {
       "id": "N16",
-      "label": "Requirement: build with make",
-      "type": "Requirement",
+      "label": "Assumption: --maze-index is 0-based",
+      "type": "Assumption",
       "attributes": {
-        "kind": "structural",
-        "notes": "project build step must run 'make'"
+        "kind": "assumption",
+        "notes": "Documented as 0-based in options"
       }
     },
     {
       "id": "N17",
-      "label": "Requirement: run ant with maze and intelligence to produce log",
+      "label": "Requirement: support --max-steps override",
       "type": "Requirement",
       "attributes": {
         "kind": "functional",
-        "notes": "running ./ant produces an output log from maze and intelligence inputs"
+        "notes": "--max-steps N overrides the max number of steps"
       }
     },
     {
       "id": "N18",
-      "label": "Requirement: run_all_mazes.sh runs three mazes and appends average",
-      "type": "Requirement",
+      "label": "Assumption: --max-steps overrides step limit",
+      "type": "Assumption",
       "attributes": {
-        "kind": "functional",
-        "notes": "script must run three mazes and append average points"
+        "kind": "assumption",
+        "notes": "Option overrides step limit when provided"
       }
     },
     {
       "id": "N19",
-      "label": "Requirement: select maze via --maze-index",
+      "label": "Requirement: support --max-size override",
       "type": "Requirement",
       "attributes": {
         "kind": "functional",
-        "notes": "CLI must allow selecting which maze by index"
+        "notes": "--max-size N overrides the ant memory stack size"
       }
     },
     {
       "id": "N20",
-      "label": "Requirement: override max steps via --max-steps",
-      "type": "Requirement",
+      "label": "Assumption: --max-size controls ant memory stack size",
+      "type": "Assumption",
       "attributes": {
-        "kind": "functional",
-        "notes": "CLI option to override max number of steps"
+        "kind": "assumption",
+        "notes": "Option documented to control memory stack size"
       }
     },
     {
       "id": "N21",
-      "label": "Requirement: override ant memory stack size via --max-size",
+      "label": "Requirement: score each puzzle 10 points",
       "type": "Requirement",
       "attributes": {
-        "kind": "functional",
-        "notes": "CLI option to override memory stack size"
+        "kind": "non-functional",
+        "notes": "Scoring rule: each puzzle worth 10 points"
       }
     },
     {
       "id": "N22",
-      "label": "Requirement: optimize actions using simulated annealing",
+      "label": "Requirement: editability of intelligence/actions.txt",
       "type": "Requirement",
       "attributes": {
-        "kind": "functional",
-        "notes": "convergecode should optimize intelligence/actions.txt using simulated annealing"
+        "kind": "structural",
+        "notes": "Users must be able to edit intelligence/actions.txt to change actions"
       }
     },
     {
       "id": "N23",
-      "label": "Requirement: view log via cat",
-      "type": "Requirement",
+      "label": "Assumption: three mazes available for run_all_mazes.sh",
+      "type": "Assumption",
       "attributes": {
-        "kind": "functional",
-        "notes": "ability to view outputs/basic_log.txt using cat"
+        "kind": "assumption",
+        "notes": "Script runs three mazes and computes average"
       }
     },
     {
       "id": "N24",
-      "label": "Constraint/Assumption: --maze-index is 0-based",
+      "label": "Constraint/Assumption: convergecode run from repo root",
       "type": "Assumption",
       "attributes": {
-        "kind": "assumption",
-        "notes": "--maze-index enumerates mazes starting at 0"
+        "kind": "constraint",
+        "notes": "Generator command must be run from repository root"
       }
     },
     {
       "id": "N25",
-      "label": "Assumption: intelligence/actions.txt is action list",
+      "label": "Assumption: convergecode uses --run-cmd expecting run_all_mazes.sh",
       "type": "Assumption",
       "attributes": {
         "kind": "assumption",
-        "notes": "the intelligence file contains the action sequence"
+        "notes": "ConvergeCode is invoked with --run-cmd 'sh ./run_all_mazes.sh'"
       }
     },
     {
       "id": "N26",
-      "label": "Constraint: convergecode must be run from repo root",
-      "type": "Constraint",
+      "label": "Constraint: Python must be available",
+      "type": "Assumption",
       "attributes": {
         "kind": "constraint",
-        "notes": "generator invocation assumes running from repository root"
+        "notes": "Python runtime is required to run convergecode"
       }
     },
     {
       "id": "N27",
-      "label": "Assumption: generator uses target_project/README.md as input",
+      "label": "Constraint: outputs directory writable",
       "type": "Assumption",
       "attributes": {
-        "kind": "assumption",
-        "notes": "README.md is provided as input to the generator command"
+        "kind": "constraint",
+        "notes": "Logs are written to outputs/ and directory must be writable"
       }
     },
     {
       "id": "N28",
-      "label": "Constraint: run_all_mazes.sh outputs outputs/all_mazes_log.txt",
-      "type": "Constraint",
+      "label": "Constraint: maze filename may contain spaces",
+      "type": "Assumption",
       "attributes": {
         "kind": "constraint",
-        "notes": "script produces outputs/all_mazes_log.txt"
+        "notes": "Example uses quoted filename 'maze examples.txt'"
       }
     },
     {
       "id": "N29",
-      "label": "Assumption: ant reads maze and intelligence files and writes log",
-      "type": "Assumption",
+      "label": "Artifact: python -m convergecode.run.generate command",
+      "type": "Artifact",
       "attributes": {
-        "kind": "assumption",
-        "notes": "ant consumes the provided input files and emits a log file"
+        "kind": "other",
+        "notes": "Command-line invocation used to run the generator"
       }
     },
     {
       "id": "N30",
-      "label": "Assumption: convergecode available as Python module",
-      "type": "Assumption",
+      "label": "Artifact: target_project/README.md",
+      "type": "Artifact",
       "attributes": {
-        "kind": "assumption",
-        "notes": "generator invoked as python -m convergecode.run.generate implies module availability"
+        "kind": "other",
+        "notes": "Input README used by convergecode generator"
       }
     },
     {
       "id": "N31",
-      "label": "Artifact: average points appended to all_mazes_log.txt",
-      "type": "Artifact",
+      "label": "simulated annealing optimizer",
+      "type": "Other",
       "attributes": {
         "kind": "other",
-        "notes": "the average points across three mazes appended to outputs/all_mazes_log.txt"
+        "notes": "Optimization technique used by convergecode"
       }
     },
     {
       "id": "N32",
-      "label": "Requirement: scoring (each puzzle worth 10 points)",
-      "type": "Requirement",
+      "label": "Artifact: sh ./run_all_mazes.sh (command invocation)",
+      "type": "Artifact",
       "attributes": {
-        "kind": "non-functional",
-        "notes": "each puzzle contributes 10 points to scoring"
+        "kind": "other",
+        "notes": "Invocation string passed to convergecode via --run-cmd"
       }
     },
     {
       "id": "N33",
-      "label": "System: Virtual Ant Project",
-      "type": "System",
+      "label": "Artifact: cat outputs/basic_log.txt (command)",
+      "type": "Artifact",
       "attributes": {
         "kind": "other",
-        "notes": "overall project context"
+        "notes": "Command shown to view the output log"
       }
     }
   ],
   "edges": [
     {
       "source": "N1",
-      "target": "N16",
-      "type": "implements",
-      "strength": "hard",
-      "evidence": "Build section shows 'make' as the build step"
-    },
-    {
-      "source": "N2",
-      "target": "N17",
-      "type": "implements",
-      "strength": "hard",
-      "evidence": "Run section shows './ant \"maze\" \"intelligence\" \"outputs/basic_log.txt\"' to produce a log"
-    },
-    {
-      "source": "N3",
-      "target": "N18",
-      "type": "implements",
-      "strength": "hard",
-      "evidence": "sh ./run_all_mazes.sh generates outputs/all_mazes_log.txt and appends the average points"
-    },
-    {
-      "source": "N4",
-      "target": "N22",
-      "type": "implements",
-      "strength": "hard",
-      "evidence": "ConvergeCode section: python -m convergecode.run.generate ... optimizes using simulated annealing"
-    },
-    {
-      "source": "N5",
       "target": "N2",
-      "type": "communicates_with",
-      "strength": "hard",
-      "evidence": "CLI invocation './ant \"maze\" \"intelligence\" \"output\"' runs the ant executable"
-    },
-    {
-      "source": "N5",
-      "target": "N9",
-      "type": "communicates_with",
-      "strength": "hard",
-      "evidence": "Run example passes 'maze examples.txt' as the first argument to ./ant"
-    },
-    {
-      "source": "N5",
-      "target": "N10",
-      "type": "communicates_with",
-      "strength": "hard",
-      "evidence": "Run example passes 'intelligence/actions.txt' as the second argument to ./ant"
-    },
-    {
-      "source": "N5",
-      "target": "N11",
-      "type": "communicates_with",
-      "strength": "hard",
-      "evidence": "Run example passes 'outputs/basic_log.txt' as the third argument to ./ant"
-    },
-    {
-      "source": "N6",
-      "target": "N19",
-      "type": "satisfies",
-      "strength": "hard",
-      "evidence": "Options: '--maze-index N selects which maze from maze examples.txt (0-based)'"
-    },
-    {
-      "source": "N7",
-      "target": "N20",
-      "type": "satisfies",
-      "strength": "hard",
-      "evidence": "Options: '--max-steps N overrides the max number of steps'"
-    },
-    {
-      "source": "N8",
-      "target": "N21",
-      "type": "satisfies",
-      "strength": "hard",
-      "evidence": "Options: '--max-size N overrides the ant memory stack size'"
-    },
-    {
-      "source": "N24",
-      "target": "N19",
-      "type": "constrains",
-      "strength": "hard",
-      "evidence": "Constraint: '--maze-index is 0-based' applies to selecting the maze"
-    },
-    {
-      "source": "N2",
-      "target": "N9",
-      "type": "communicates_with",
-      "strength": "hard",
-      "evidence": "Text: './ant \"maze\" \"intelligence\" \"outputs/basic_log.txt\"' indicates ant reads the maze file"
-    },
-    {
-      "source": "N2",
-      "target": "N10",
-      "type": "communicates_with",
-      "strength": "hard",
-      "evidence": "Text example shows ant consumes the intelligence/actions.txt file"
-    },
-    {
-      "source": "N2",
-      "target": "N11",
-      "type": "communicates_with",
-      "strength": "hard",
-      "evidence": "Run example shows ant writes outputs/basic_log.txt"
-    },
-    {
-      "source": "N3",
-      "target": "N12",
-      "type": "realized_by",
-      "strength": "hard",
-      "evidence": "sh ./run_all_mazes.sh generates outputs/all_mazes_log.txt (Run All Three Mazes + Average Score)"
-    },
-    {
-      "source": "N3",
-      "target": "N31",
-      "type": "realized_by",
-      "strength": "hard",
-      "evidence": "run_all_mazes.sh appends the average points across the three mazes"
-    },
-    {
-      "source": "N31",
-      "target": "N12",
       "type": "depends_on",
       "strength": "hard",
-      "evidence": "average points are appended to outputs/all_mazes_log.txt"
+      "evidence": "\"./ant \"maze examples.txt\" ...\" shows ant takes maze file as input"
     },
     {
-      "source": "N4",
-      "target": "N13",
-      "type": "depends_on",
-      "strength": "hard",
-      "evidence": "Generator command uses 'target_project/README.md' as input in the example"
-    },
-    {
-      "source": "N4",
+      "source": "N1",
       "target": "N3",
       "type": "depends_on",
       "strength": "hard",
-      "evidence": "Generator example passes '--run-cmd \"sh ./run_all_mazes.sh\"', so it invokes the script"
+      "evidence": "\"./ant ... \\\"intelligence/actions.txt\\\" ...\" shows ant takes intelligence file as input"
     },
     {
-      "source": "N26",
+      "source": "N1",
       "target": "N4",
-      "type": "constrains",
+      "type": "communicates_with",
       "strength": "hard",
-      "evidence": "ConvergeCode section: 'From the repo root, run the generator'"
+      "evidence": "\"./ant ... \\\"outputs/basic_log.txt\\\"\" -> ant writes the output log"
     },
     {
-      "source": "N4",
+      "source": "N8",
+      "target": "N9",
+      "type": "satisfies",
+      "strength": "hard",
+      "evidence": "\"make\" under Build: `make` indicates Makefile satisfies build requirement"
+    },
+    {
+      "source": "N1",
+      "target": "N10",
+      "type": "satisfies",
+      "strength": "hard",
+      "evidence": "Run example `./ant \"maze examples.txt\" \"intelligence/actions.txt\" \"outputs/basic_log.txt\"`"
+    },
+    {
+      "source": "N1",
+      "target": "N11",
+      "type": "satisfies",
+      "strength": "hard",
+      "evidence": "Example run produces `outputs/basic_log.txt`"
+    },
+    {
+      "source": "N5",
+      "target": "N1",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "run_all_mazes.sh runs the mazes (implies invoking ./ant for each maze)"
+    },
+    {
+      "source": "N5",
+      "target": "N6",
+      "type": "communicates_with",
+      "strength": "hard",
+      "evidence": "Documentation: `sh ./run_all_mazes.sh` generates `outputs/all_mazes_log.txt` and appends the average"
+    },
+    {
+      "source": "N5",
+      "target": "N12",
+      "type": "satisfies",
+      "strength": "hard",
+      "evidence": "Run All Three Mazes + Average: `sh ./run_all_mazes.sh` generates all_mazes_log.txt and appends average"
+    },
+    {
+      "source": "N7",
+      "target": "N13",
+      "type": "satisfies",
+      "strength": "hard",
+      "evidence": "Command: `python -m convergecode.run.generate ... --run-cmd \"sh ./run_all_mazes.sh\"` optimizes intelligence/actions.txt"
+    },
+    {
+      "source": "N7",
       "target": "N30",
       "type": "depends_on",
       "strength": "hard",
-      "evidence": "Generator is invoked as python -m convergecode.run.generate, implying the module must be available"
+      "evidence": "Command passes `\"target_project/README.md\"` to the generator"
     },
     {
-      "source": "N25",
-      "target": "N10",
-      "type": "constrains",
+      "source": "N7",
+      "target": "N32",
+      "type": "depends_on",
       "strength": "hard",
-      "evidence": "Assumption: 'intelligence/actions.txt is action list' defines the file's role"
+      "evidence": "Generator invoked with `--run-cmd \"sh ./run_all_mazes.sh\"`"
     },
     {
-      "source": "N29",
-      "target": "N2",
-      "type": "constrains",
+      "source": "N7",
+      "target": "N31",
+      "type": "depends_on",
       "strength": "hard",
-      "evidence": "Assumption: 'ant reads provided maze and intelligence files and writes log'"
+      "evidence": "Documentation: generator optimizes using simulated annealing"
     },
     {
-      "source": "N15",
-      "target": "N23",
-      "type": "satisfies",
+      "source": "N7",
+      "target": "N26",
+      "type": "depends_on",
       "strength": "hard",
-      "evidence": "View the Output Log: 'cat \"outputs/basic_log.txt\"' satisfies viewing requirement"
+      "evidence": "Command starts with `python -m ...` -> Python must be available"
     },
     {
-      "source": "N15",
-      "target": "N11",
+      "source": "N7",
+      "target": "N29",
       "type": "communicates_with",
       "strength": "hard",
-      "evidence": "Command 'cat outputs/basic_log.txt' reads the outputs/basic_log.txt file"
+      "evidence": "Artifact `python -m convergecode.run.generate` is the invocation used to run convergecode"
+    },
+    {
+      "source": "N7",
+      "target": "N3",
+      "type": "communicates_with",
+      "strength": "hard",
+      "evidence": "ConvergeCode optimizes `intelligence/actions.txt` (input/output)"
+    },
+    {
+      "source": "N3",
+      "target": "N22",
+      "type": "satisfies",
+      "strength": "hard",
+      "evidence": "\"Edit `intelligence/actions.txt` to change the action sequence\" documents editability"
+    },
+    {
+      "source": "N14",
+      "target": "N15",
+      "type": "realized_by",
+      "strength": "hard",
+      "evidence": "CLI options include `--maze-index`"
+    },
+    {
+      "source": "N1",
+      "target": "N15",
+      "type": "implements",
+      "strength": "hard",
+      "evidence": "Example: `./ant ... --maze-index 0`"
+    },
+    {
+      "source": "N1",
+      "target": "N17",
+      "type": "implements",
+      "strength": "hard",
+      "evidence": "Options list includes `--max-steps`"
+    },
+    {
+      "source": "N1",
+      "target": "N19",
+      "type": "implements",
+      "strength": "hard",
+      "evidence": "Options list includes `--max-size`"
+    },
+    {
+      "source": "N15",
+      "target": "N16",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "Options doc: `--maze-index N` selects which maze (0-based)"
+    },
+    {
+      "source": "N17",
+      "target": "N18",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "Options doc: `--max-steps N` overrides the max number of steps"
+    },
+    {
+      "source": "N19",
+      "target": "N20",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "Options doc: `--max-size N` overrides the ant memory stack size"
+    },
+    {
+      "source": "N12",
+      "target": "N23",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "Run All Three Mazes + Average implies three mazes must be available"
+    },
+    {
+      "source": "N7",
+      "target": "N24",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "Docs: `From the repo root, run the generator`"
+    },
+    {
+      "source": "N7",
+      "target": "N25",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "Generator uses `--run-cmd` and example run-cmd is `sh ./run_all_mazes.sh`"
+    },
+    {
+      "source": "N5",
+      "target": "N2",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "run_all_mazes.sh runs the three mazes drawn from `maze examples.txt`"
+    },
+    {
+      "source": "N4",
+      "target": "N27",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "Writing `outputs/basic_log.txt` requires outputs/ to be writable"
+    },
+    {
+      "source": "N6",
+      "target": "N27",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "Writing `outputs/all_mazes_log.txt` requires outputs/ to be writable"
+    },
+    {
+      "source": "N1",
+      "target": "N28",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "Example uses quoted filename `\"maze examples.txt\"` indicating filenames may contain spaces"
+    },
+    {
+      "source": "N5",
+      "target": "N21",
+      "type": "satisfies",
+      "strength": "hard",
+      "evidence": "run_all_mazes.sh appends the average points across the three mazes; each puzzle is worth 10 points"
     },
     {
       "source": "N32",
-      "target": "N12",
+      "target": "N5",
       "type": "depends_on",
-      "strength": "soft",
-      "evidence": "Scoring note: 'Each puzzle is worth 10 points' influences the content appended to all_mazes_log.txt"
+      "strength": "hard",
+      "evidence": "`--run-cmd \"sh ./run_all_mazes.sh\"` indicates the command invocation references the script"
     },
     {
       "source": "N33",
-      "target": "N1",
+      "target": "N4",
       "type": "depends_on",
-      "strength": "soft",
-      "evidence": "System context: Virtual Ant Project includes building with make"
-    },
-    {
-      "source": "N33",
-      "target": "N2",
-      "type": "depends_on",
-      "strength": "soft",
-      "evidence": "System context: Virtual Ant Project includes the ./ant executable"
+      "strength": "hard",
+      "evidence": "Command `cat \"outputs/basic_log.txt\"` reads the basic log file"
     }
   ],
   "clusters": {
     "structure": [
-      "build system: make",
-      "ant executable ./ant",
+      "ant executable",
+      "maze file (maze examples.txt)",
+      "intelligence file (intelligence/actions.txt)",
+      "output log path",
       "run_all_mazes.sh script",
       "convergecode generator (python -m convergecode.run.generate)",
-      "CLI: ./ant \"maze\" \"intelligence\" \"output\"",
-      "CLI option --maze-index",
-      "CLI options --max-steps and --max-size",
-      "file IO flow: maze file -> intelligence file -> output log"
+      "CLI options (--maze-index, --max-steps, --max-size)",
+      "run flow: ant reads maze+intelligence -> writes log",
+      "run_all_mazes flow: runs three mazes -> appends average"
     ],
     "requirements": [
       "build with make",
-      "run ant with maze and intelligence to produce log",
-      "run_all_mazes.sh runs three mazes and appends average",
-      "select maze via --maze-index (0-based)",
-      "override max steps via --max-steps",
-      "override ant memory stack size via --max-size",
-      "optimize actions using simulated annealing",
-      "view log via cat",
-      "each puzzle worth 10 points"
+      "run ./ant with maze, intelligence, output",
+      "produce outputs/basic_log.txt",
+      "run_all_mazes.sh generates outputs/all_mazes_log.txt and appends average",
+      "optimize intelligence/actions.txt via convergecode",
+      "support --maze-index option",
+      "support --max-steps override",
+      "support --max-size override",
+      "score each puzzle 10 points",
+      "editability of intelligence/actions.txt"
     ],
     "constraints_assumptions": [
-      "--maze-index is 0-based",
-      "intelligence/actions.txt is action list",
+      "maze-index is 0-based",
+      "three mazes available for run_all_mazes.sh",
+      "max-size controls ant memory stack size",
+      "max-steps overrides step limit",
       "convergecode run from repo root",
-      "generator uses target_project/README.md as input",
-      "run_all_mazes.sh outputs outputs/all_mazes_log.txt",
-      "ant reads provided maze and intelligence files and writes log",
-      "convergecode available as Python module"
+      "convergecode uses run_cmd (expects run_all_mazes.sh)",
+      "Python must be available to run module",
+      "outputs directory writable",
+      "maze filename may contain spaces ('maze examples.txt')"
     ],
     "process_artifacts": [
-      "make (build step)",
-      "./ant command invocation",
-      "sh ./run_all_mazes.sh",
+      "Makefile (make)",
+      "./ant command",
+      "maze examples.txt file",
+      "intelligence/actions.txt file",
+      "outputs/basic_log.txt file",
+      "outputs/all_mazes_log.txt file",
+      "run_all_mazes.sh script",
       "python -m convergecode.run.generate command",
-      "maze examples.txt",
-      "intelligence/actions.txt",
-      "outputs/basic_log.txt",
-      "outputs/all_mazes_log.txt",
-      "target_project/README.md",
-      "target_project output directory",
-      "cat outputs/basic_log.txt",
-      "average points appended to all_mazes_log.txt"
+      "sh ./run_all_mazes.sh command",
+      "cat outputs/basic_log.txt command",
+      "target_project/README.md (generator input)",
+      "simulated annealing optimizer"
     ]
   }
 }

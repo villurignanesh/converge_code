@@ -10,7 +10,7 @@ from jinja2 import Environment
 
 @lru_cache(maxsize=1)
 def _load_prompts() -> dict[str, Any]:
-    path = Path(__file__).with_name("prompts.json")
+    path = Path(__file__).parent / "config" / "prompts.json"
     return json.loads(path.read_text(encoding="utf-8"))
 
 
