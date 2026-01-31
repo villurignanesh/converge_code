@@ -180,5 +180,9 @@ poetry.toml
 # LSP config files
 pyrightconfig.json
 
+# C++ build artifacts (power grid target)
+powergrid
+powergrid_eval
+
 # End of https://www.toptal.com/developers/gitignore/api/python
 

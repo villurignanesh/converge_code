@@ -63,3 +63,12 @@ def test_refuses_path_traversal(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="outside out_dir"):
         agent.run(description="x", kg=None, out_dir=out_dir)
 
+
+def test_score_regex_parses_function_minimization() -> None:
+    agent = GenerateValidateAgent(
+        DeterministicModel(outputs=[]),
+        LocalEnvironment(),
+        config=GenerateValidateConfig(score_regex=r"combined_score[:=]\s*([0-9]+(?:\.[0-9]+)?)"),
+    )
+    assert agent._score_from_log("combined_score: 0.922") == 0.922
+

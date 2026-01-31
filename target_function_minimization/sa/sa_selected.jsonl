@@ -1,0 +1,8 @@
+{"iteration": 1, "candidate_id": 0, "score": 1.415978017764476, "sum_radii": null, "run_command": "python run_eval.py initial_program.py > outputs/run.log 2>&1"}
+{"iteration": 2, "candidate_id": 2, "score": 0.0, "sum_radii": null, "run_command": "python run_eval.py initial_program.py > outputs/run.log 2>&1"}
+{"iteration": 3, "candidate_id": 2, "score": 0.0, "sum_radii": null, "run_command": "python run_eval.py initial_program.py > outputs/run.log 2>&1"}
+{"iteration": 4, "candidate_id": 2, "score": 0.6927909270989878, "sum_radii": null, "run_command": "python run_eval.py initial_program.py > outputs/run.log 2>&1"}
+{"iteration": 5, "candidate_id": 2, "score": 0.0, "sum_radii": null, "run_command": "python run_eval.py initial_program.py > outputs/run.log 2>&1"}
+{"iteration": 6, "candidate_id": 2, "score": 0.0, "sum_radii": null, "run_command": "python run_eval.py initial_program.py > outputs/run.log 2>&1"}
+{"iteration": 7, "candidate_id": 2, "score": 1.4858677690985336, "sum_radii": null, "run_command": "python run_eval.py initial_program.py > outputs/run.log 2>&1"}
+{"iteration": 8, "candidate_id": 2, "score": 1.0436683734403063, "sum_radii": null, "run_command": "python run_eval.py initial_program.py > outputs/run.log 2>&1"}

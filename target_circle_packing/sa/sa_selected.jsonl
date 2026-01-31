@@ -1,0 +1,8 @@
+{"iteration": 1, "candidate_id": 0, "score": 0.36425806451612913, "sum_radii": 0.9598200000000001, "run_command": "python evaluator.py initial_program.py > outputs/run.log 2>&1"}
+{"iteration": 2, "candidate_id": 2, "score": 0.8398898234318134, "sum_radii": 2.213109684742828, "run_command": "python evaluator.py initial_program.py > outputs/run.log 2>&1"}
+{"iteration": 3, "candidate_id": 2, "score": 0.8378628617475624, "sum_radii": 2.2077686407048267, "run_command": "python evaluator.py initial_program.py > outputs/run.log 2>&1"}
+{"iteration": 4, "candidate_id": 2, "score": 0.8918138767405714, "sum_radii": 2.3499295652114056, "run_command": "python evaluator.py initial_program.py > outputs/run.log 2>&1"}
+{"iteration": 5, "candidate_id": 2, "score": 0.12932767008863613, "sum_radii": 0.3407784106835562, "run_command": "python evaluator.py initial_program.py > outputs/run.log 2>&1"}
+{"iteration": 6, "candidate_id": 2, "score": 0.8368716663483555, "sum_radii": 2.2051568408279167, "run_command": "python evaluator.py initial_program.py > outputs/run.log 2>&1"}
+{"iteration": 7, "candidate_id": 2, "score": 0.8729984232510836, "sum_radii": 2.300350845266605, "run_command": "python evaluator.py initial_program.py > outputs/run.log 2>&1"}
+{"iteration": 8, "candidate_id": 2, "score": 0.8913309796661507, "sum_radii": 2.348657131420307, "run_command": "python evaluator.py initial_program.py > outputs/run.log 2>&1"}

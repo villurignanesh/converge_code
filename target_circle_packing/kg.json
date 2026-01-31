@@ -1,0 +1,446 @@
+{
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "OpenEvolve",
+      "type": "System",
+      "attributes": {
+        "kind": "structural",
+        "notes": "Used to tackle the circle packing problem in this example"
+      }
+    },
+    {
+      "id": "N2",
+      "label": "openevolve-run.py CLI runner",
+      "type": "Module",
+      "attributes": {
+        "kind": "structural",
+        "notes": "Invoked via `python openevolve-run.py ...`"
+      }
+    },
+    {
+      "id": "N3",
+      "label": "examples/circle_packing/initial_program.py (initial_program.py packing program)",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "structural",
+        "notes": "Input program for Phase 1"
+      }
+    },
+    {
+      "id": "N4",
+      "label": "examples/circle_packing/evaluator.py (evaluator.py evaluation module)",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "structural",
+        "notes": "Evaluator used in both phases"
+      }
+    },
+    {
+      "id": "N5",
+      "label": "examples/circle_packing/config_phase_1.yaml",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "constraint",
+        "notes": "Configuration for Phase 1"
+      }
+    },
+    {
+      "id": "N6",
+      "label": "examples/circle_packing/config_phase_2.yaml",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "constraint",
+        "notes": "Configuration for Phase 2"
+      }
+    },
+    {
+      "id": "N7",
+      "label": "examples/circle_packing/openevolve_output/checkpoints/checkpoint_100/best_program.py (checkpointed program)",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "structural",
+        "notes": "Used as Phase 2 starting point"
+      }
+    },
+    {
+      "id": "N8",
+      "label": "examples/circle_packing/openevolve_output/best/best_program.py (best_program.py)",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "structural",
+        "notes": "Provides `run_packing` and `visualize` for best solution"
+      }
+    },
+    {
+      "id": "N9",
+      "label": "run_packing() interface",
+      "type": "Interface",
+      "attributes": {
+        "kind": "functional",
+        "notes": "Returns centers, radii, sum_radii"
+      }
+    },
+    {
+      "id": "N10",
+      "label": "visualize() interface",
+      "type": "Interface",
+      "attributes": {
+        "kind": "functional",
+        "notes": "Visualizes solution given centers and radii"
+      }
+    },
+    {
+      "id": "N11",
+      "label": "Phase 1 exploration flow",
+      "type": "Module",
+      "attributes": {
+        "kind": "other",
+        "notes": "Initial exploration run"
+      }
+    },
+    {
+      "id": "N12",
+      "label": "Phase 2 plateau-breaking flow",
+      "type": "Module",
+      "attributes": {
+        "kind": "other",
+        "notes": "Second run starting from checkpointed best program"
+      }
+    },
+    {
+      "id": "N13",
+      "label": "Requirement: pack 26 varying-size circles",
+      "type": "Requirement",
+      "attributes": {
+        "kind": "functional",
+        "notes": "Problem statement"
+      }
+    },
+    {
+      "id": "N14",
+      "label": "Constraint: 26 circles",
+      "type": "Constraint",
+      "attributes": {
+        "kind": "constraint",
+        "notes": "Fixed number of circles"
+      }
+    },
+    {
+      "id": "N15",
+      "label": "Constraint: varying sizes",
+      "type": "Constraint",
+      "attributes": {
+        "kind": "constraint",
+        "notes": "Circles are not identical in size"
+      }
+    },
+    {
+      "id": "N16",
+      "label": "Requirement: fit circles into unit square",
+      "type": "Requirement",
+      "attributes": {
+        "kind": "functional",
+        "notes": "Packing region is the unit square"
+      }
+    },
+    {
+      "id": "N17",
+      "label": "Constraint: unit square",
+      "type": "Constraint",
+      "attributes": {
+        "kind": "constraint",
+        "notes": "Geometric boundary for packing"
+      }
+    },
+    {
+      "id": "N18",
+      "label": "Requirement: maximize sum of radii",
+      "type": "Requirement",
+      "attributes": {
+        "kind": "non-functional",
+        "notes": "Optimization objective"
+      }
+    },
+    {
+      "id": "N19",
+      "label": "Constraint: objective is maximize sum of radii",
+      "type": "Constraint",
+      "attributes": {
+        "kind": "constraint",
+        "notes": "Stated objective"
+      }
+    },
+    {
+      "id": "N20",
+      "label": "Requirement: reproduce results",
+      "type": "Requirement",
+      "attributes": {
+        "kind": "other",
+        "notes": "Run commands provided 'To reproduce our results'"
+      }
+    },
+    {
+      "id": "N21",
+      "label": "Constraint: 100 iterations per phase",
+      "type": "Constraint",
+      "attributes": {
+        "kind": "constraint",
+        "notes": "Both runs specify `--iterations 100`"
+      }
+    },
+    {
+      "id": "N22",
+      "label": "Requirement: visualize best solution",
+      "type": "Requirement",
+      "attributes": {
+        "kind": "functional",
+        "notes": "User-facing visualization capability"
+      }
+    },
+    {
+      "id": "N23",
+      "label": "Requirement: print sum of radii",
+      "type": "Requirement",
+      "attributes": {
+        "kind": "functional",
+        "notes": "User prints `Sum of radii: {sum_radii}`"
+      }
+    },
+    {
+      "id": "N24",
+      "label": "Assumption/Constraint: replicating a task from the AlphaEvolve paper",
+      "type": "Assumption",
+      "attributes": {
+        "kind": "assumption",
+        "notes": "Example replicates a task from AlphaEvolve paper"
+      }
+    },
+    {
+      "id": "N25",
+      "label": "centers, radii, sum_radii outputs",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "structural",
+        "notes": "Outputs returned by run_packing()"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "N2",
+      "target": "N1",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "Example demonstrates how OpenEvolve can be used; runs are executed via `python openevolve-run.py ...`"
+    },
+    {
+      "source": "N11",
+      "target": "N2",
+      "type": "realized_by",
+      "strength": "hard",
+      "evidence": "Phase 1 command invokes `python openevolve-run.py ...`"
+    },
+    {
+      "source": "N12",
+      "target": "N2",
+      "type": "realized_by",
+      "strength": "hard",
+      "evidence": "Phase 2 command invokes `python openevolve-run.py ...`"
+    },
+    {
+      "source": "N2",
+      "target": "N3",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "Phase 1: `python openevolve-run.py examples/circle_packing/initial_program.py ...`"
+    },
+    {
+      "source": "N2",
+      "target": "N4",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "Both phases pass `examples/circle_packing/evaluator.py` to openevolve-run.py"
+    },
+    {
+      "source": "N2",
+      "target": "N5",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "Phase 1 includes `--config examples/circle_packing/config_phase_1.yaml`"
+    },
+    {
+      "source": "N2",
+      "target": "N6",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "Phase 2 includes `--config examples/circle_packing/config_phase_2.yaml`"
+    },
+    {
+      "source": "N2",
+      "target": "N7",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "Phase 2: `python openevolve-run.py .../checkpoints/checkpoint_100/best_program.py ...`"
+    },
+    {
+      "source": "N11",
+      "target": "N21",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "Phase 1 command specifies `--iterations 100`"
+    },
+    {
+      "source": "N12",
+      "target": "N21",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "Phase 2 command specifies `--iterations 100`"
+    },
+    {
+      "source": "N20",
+      "target": "N11",
+      "type": "realized_by",
+      "strength": "hard",
+      "evidence": "Under 'To reproduce our results' Phase 1 command is provided"
+    },
+    {
+      "source": "N20",
+      "target": "N12",
+      "type": "realized_by",
+      "strength": "hard",
+      "evidence": "Under 'To reproduce our results' Phase 2 command is provided"
+    },
+    {
+      "source": "N13",
+      "target": "N14",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "Packing 26 circles is explicitly stated"
+    },
+    {
+      "source": "N13",
+      "target": "N15",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "Circles are described as 'varying sizes'"
+    },
+    {
+      "source": "N16",
+      "target": "N17",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "Stated as 'into a unit square'"
+    },
+    {
+      "source": "N18",
+      "target": "N19",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "Stated objective: 'maximize the sum of their radii'"
+    },
+    {
+      "source": "N1",
+      "target": "N13",
+      "type": "implements",
+      "strength": "soft",
+      "evidence": "OpenEvolve is used to tackle circle packing: 'packing 26 circles...'"
+    },
+    {
+      "source": "N1",
+      "target": "N16",
+      "type": "implements",
+      "strength": "soft",
+      "evidence": "OpenEvolve used for packing circles into a unit square"
+    },
+    {
+      "source": "N1",
+      "target": "N18",
+      "type": "implements",
+      "strength": "soft",
+      "evidence": "OpenEvolve used to 'maximize the sum of their radii'"
+    },
+    {
+      "source": "N24",
+      "target": "N13",
+      "type": "constrains",
+      "strength": "soft",
+      "evidence": "Problem setup is described as 'replicating one of the tasks from the AlphaEvolve paper'"
+    },
+    {
+      "source": "N8",
+      "target": "N9",
+      "type": "realized_by",
+      "strength": "hard",
+      "evidence": "`from ...best_program import run_packing, visualize`"
+    },
+    {
+      "source": "N8",
+      "target": "N10",
+      "type": "realized_by",
+      "strength": "hard",
+      "evidence": "`from ...best_program import run_packing, visualize`"
+    },
+    {
+      "source": "N9",
+      "target": "N25",
+      "type": "realized_by",
+      "strength": "hard",
+      "evidence": "`centers, radii, sum_radii = run_packing()`"
+    },
+    {
+      "source": "N10",
+      "target": "N22",
+      "type": "satisfies",
+      "strength": "hard",
+      "evidence": "To visualize the best solution: `visualize(centers, radii)`"
+    },
+    {
+      "source": "N9",
+      "target": "N23",
+      "type": "satisfies",
+      "strength": "hard",
+      "evidence": "`print(f\"Sum of radii: {sum_radii}\")` after calling `run_packing()`"
+    }
+  ],
+  "clusters": {
+    "structure": [
+      "openevolve-run.py CLI runner",
+      "initial_program.py packing program",
+      "best_program.py checkpointed program",
+      "evaluator.py evaluation module",
+      "run_packing() interface",
+      "visualize() interface",
+      "phase 1 exploration flow",
+      "phase 2 plateau-breaking flow"
+    ],
+    "requirements": [
+      "pack 26 varying-size circles",
+      "fit circles into unit square",
+      "maximize sum of radii",
+      "reproduce results",
+      "visualize best solution",
+      "print sum of radii"
+    ],
+    "constraints_assumptions": [
+      "26 circles",
+      "varying sizes",
+      "unit square",
+      "objective: maximize sum of radii",
+      "100 iterations per phase",
+      "use AlphaEvolve task replication",
+      "use OpenEvolve"
+    ],
+    "process_artifacts": [
+      "examples/circle_packing/initial_program.py",
+      "examples/circle_packing/evaluator.py",
+      "examples/circle_packing/config_phase_1.yaml",
+      "examples/circle_packing/config_phase_2.yaml",
+      "examples/circle_packing/openevolve_output/checkpoints/checkpoint_100/best_program.py",
+      "examples/circle_packing/openevolve_output/best/best_program.py",
+      "python openevolve-run.py ... --iterations 100",
+      "checkpoints/checkpoint_100",
+      "centers, radii, sum_radii outputs"
+    ]
+  }
+}

@@ -1,0 +1,386 @@
+{
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "OpenEvolve runner (openevolve-run.py)",
+      "type": "Module",
+      "attributes": {
+        "kind": "structural",
+        "notes": "Command-line runner used to execute the example with initial_program.py and evaluator.py"
+      }
+    },
+    {
+      "id": "N2",
+      "label": "initial_program.py",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "structural",
+        "notes": "Contains the starting implementation of the optimization algorithm (random search) and evolved algorithm example"
+      }
+    },
+    {
+      "id": "N3",
+      "label": "evaluator.py",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "structural",
+        "notes": "Evaluator used by OpenEvolve to score candidate programs"
+      }
+    },
+    {
+      "id": "N4",
+      "label": "config.yaml",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "constraint",
+        "notes": "Optional configuration passed to the runner; used to adjust iterations, model configuration, and evaluator settings"
+      }
+    },
+    {
+      "id": "N5",
+      "label": "search_algorithm()",
+      "type": "Module",
+      "attributes": {
+        "kind": "functional",
+        "notes": "Optimization routine; shown as random search initially and simulated annealing after evolution"
+      }
+    },
+    {
+      "id": "N6",
+      "label": "evaluate_function(x, y)",
+      "type": "Interface",
+      "attributes": {
+        "kind": "functional",
+        "notes": "Objective-function evaluation used by search_algorithm"
+      }
+    },
+    {
+      "id": "N7",
+      "label": "Target non-convex objective f(x, y)",
+      "type": "System",
+      "attributes": {
+        "kind": "functional",
+        "notes": "f(x, y) = sin(x)*cos(y) + sin(x*y) + (x^2 + y^2)/20"
+      }
+    },
+    {
+      "id": "N8",
+      "label": "Requirement: minimize non-convex f(x, y)",
+      "type": "Requirement",
+      "attributes": {
+        "kind": "functional",
+        "notes": "Task is to minimize the complex non-convex function with multiple local minima"
+      }
+    },
+    {
+      "id": "N9",
+      "label": "Requirement: return (best_x, best_y, best_value)",
+      "type": "Requirement",
+      "attributes": {
+        "kind": "functional",
+        "notes": "search_algorithm returns best found coordinates and objective value"
+      }
+    },
+    {
+      "id": "N10",
+      "label": "Requirement: support bounded search space",
+      "type": "Requirement",
+      "attributes": {
+        "kind": "functional",
+        "notes": "search_algorithm accepts bounds and keeps candidate solutions within bounds"
+      }
+    },
+    {
+      "id": "N11",
+      "label": "Constraint: default bounds (-5, 5)",
+      "type": "Constraint",
+      "attributes": {
+        "kind": "constraint",
+        "notes": "Both random search and simulated annealing default to bounds=(-5, 5)"
+      }
+    },
+    {
+      "id": "N12",
+      "label": "Requirement: support configurable iterations",
+      "type": "Requirement",
+      "attributes": {
+        "kind": "functional",
+        "notes": "search_algorithm has an iterations parameter; config may increase number of iterations"
+      }
+    },
+    {
+      "id": "N13",
+      "label": "Constraint/Assumption: global minimum approx (-1.704, 0.678) with value -1.519",
+      "type": "Assumption",
+      "attributes": {
+        "kind": "assumption",
+        "notes": "Provided reference point for the objective"
+      }
+    },
+    {
+      "id": "N14",
+      "label": "Constraint: Random search has no memory between iterations",
+      "type": "Constraint",
+      "attributes": {
+        "kind": "constraint",
+        "notes": "Initial algorithm described as having no memory"
+      }
+    },
+    {
+      "id": "N15",
+      "label": "Simulated annealing parameters",
+      "type": "Constraint",
+      "attributes": {
+        "kind": "constraint",
+        "notes": "initial_temperature=100, cooling_rate=0.97, min_temperature=1e-6"
+      }
+    },
+    {
+      "id": "N16",
+      "label": "Constraint: candidate points clamped within bounds",
+      "type": "Constraint",
+      "attributes": {
+        "kind": "constraint",
+        "notes": "new_x/new_y are clamped to [bounds[0], bounds[1]]"
+      }
+    },
+    {
+      "id": "N17",
+      "label": "Constraint: step_size bounded to 0.5 * range",
+      "type": "Constraint",
+      "attributes": {
+        "kind": "constraint",
+        "notes": "step_size = min(step_size, (bounds[1]-bounds[0]) * 0.5)"
+      }
+    },
+    {
+      "id": "N18",
+      "label": "Constraint: adaptive step size (shrink late, increase on stagnation)",
+      "type": "Constraint",
+      "attributes": {
+        "kind": "constraint",
+        "notes": "Reduces step size near end and increases after no improvement threshold"
+      }
+    },
+    {
+      "id": "N19",
+      "label": "Constraint: accept uphill moves with exp((current-new)/temperature)",
+      "type": "Constraint",
+      "attributes": {
+        "kind": "constraint",
+        "notes": "Simulated annealing acceptance probability uses exp((current_value - new_value)/temperature)"
+      }
+    },
+    {
+      "id": "N20",
+      "label": "Results table (scores: value, distance, std dev, speed, reliability)",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "other",
+        "notes": "Reported metrics demonstrating improvement (e.g., Reliability Score 1.000)"
+      }
+    },
+    {
+      "id": "N21",
+      "label": "Requirement: complete runs reliably",
+      "type": "Requirement",
+      "attributes": {
+        "kind": "non-functional",
+        "notes": "Reliability emphasized (100% success rate in completing runs)"
+      }
+    },
+    {
+      "id": "N22",
+      "label": "Requirement: optimize value/distance/speed/reliability metrics",
+      "type": "Requirement",
+      "attributes": {
+        "kind": "non-functional",
+        "notes": "Evaluator scores include Value, Distance, Standard Deviation, Speed, Reliability"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "N1",
+      "target": "N2",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "Run command uses: python ../../openevolve-run.py initial_program.py evaluator.py"
+    },
+    {
+      "source": "N1",
+      "target": "N3",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "Run command uses: python ../../openevolve-run.py initial_program.py evaluator.py"
+    },
+    {
+      "source": "N1",
+      "target": "N4",
+      "type": "depends_on",
+      "strength": "soft",
+      "evidence": "Optional run: python ../../openevolve-run.py initial_program.py evaluator.py --config config.yaml"
+    },
+    {
+      "source": "N2",
+      "target": "N5",
+      "type": "realized_by",
+      "strength": "hard",
+      "evidence": "initial_program.py contains def search_algorithm(...) implementations (random search and simulated annealing shown)"
+    },
+    {
+      "source": "N5",
+      "target": "N6",
+      "type": "communicates_with",
+      "strength": "hard",
+      "evidence": "Both algorithms call evaluate_function(best_x, best_y) and evaluate_function(x, y)"
+    },
+    {
+      "source": "N6",
+      "target": "N7",
+      "type": "depends_on",
+      "strength": "soft",
+      "evidence": "Objective is defined as f(x, y)=... and next steps mention modifying evaluate_function() to try a different objective function"
+    },
+    {
+      "source": "N5",
+      "target": "N8",
+      "type": "satisfies",
+      "strength": "hard",
+      "evidence": "The task is to minimize a complex non-convex function; search_algorithm is the minimization routine"
+    },
+    {
+      "source": "N5",
+      "target": "N9",
+      "type": "satisfies",
+      "strength": "hard",
+      "evidence": "Docstring/returns: Tuple of (best_x, best_y, best_value)"
+    },
+    {
+      "source": "N5",
+      "target": "N10",
+      "type": "satisfies",
+      "strength": "hard",
+      "evidence": "Algorithm takes bounds and (for SA) clamps new_x/new_y within bounds"
+    },
+    {
+      "source": "N11",
+      "target": "N5",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "Function signatures default bounds=(-5, 5)"
+    },
+    {
+      "source": "N5",
+      "target": "N12",
+      "type": "satisfies",
+      "strength": "hard",
+      "evidence": "search_algorithm has an iterations argument (1000 in random search; 2000 in SA)"
+    },
+    {
+      "source": "N13",
+      "target": "N8",
+      "type": "constrains",
+      "strength": "soft",
+      "evidence": "Text provides reference: global minimum approximately at (-1.704, 0.678) with value -1.519"
+    },
+    {
+      "source": "N14",
+      "target": "N5",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "Initial algorithm described as random search that 'had no memory between iterations'"
+    },
+    {
+      "source": "N15",
+      "target": "N5",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "Evolved algorithm signature/variables: initial_temperature=100, cooling_rate=0.97, min_temperature=1e-6"
+    },
+    {
+      "source": "N16",
+      "target": "N5",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "Keep the new points within the bounds: new_x = max(bounds[0], min(new_x, bounds[1]))"
+    },
+    {
+      "source": "N17",
+      "target": "N5",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "Limit step size: step_size = min(step_size, (bounds[1] - bounds[0]) * 0.5)"
+    },
+    {
+      "source": "N18",
+      "target": "N5",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "Adaptive step size: reduce late; increase if no_improvement_count > threshold"
+    },
+    {
+      "source": "N19",
+      "target": "N5",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "Accept with probability: probability = np.exp((current_value - new_value) / temperature)"
+    },
+    {
+      "source": "N20",
+      "target": "N22",
+      "type": "realized_by",
+      "strength": "hard",
+      "evidence": "Results table reports metrics: Value Score, Distance Score, Standard Deviation Score, Speed Score, Reliability Score"
+    },
+    {
+      "source": "N20",
+      "target": "N21",
+      "type": "realized_by",
+      "strength": "hard",
+      "evidence": "Text: 'Has perfect reliability (100% success rate in completing runs)' and Reliability Score 1.000"
+    }
+  ],
+  "clusters": {
+    "structure": [
+      "OpenEvolve runner (openevolve-run.py)",
+      "initial_program.py",
+      "evaluator.py",
+      "search_algorithm()",
+      "evaluate_function(x, y)",
+      "config.yaml",
+      "flow: runner -> initial_program -> evaluator",
+      "flow: search_algorithm -> evaluate_function"
+    ],
+    "requirements": [
+      "minimize non-convex f(x,y)",
+      "return (best_x, best_y, best_value)",
+      "support bounded search space",
+      "support configurable iterations",
+      "complete runs reliably",
+      "optimize value/distance/speed/reliability metrics"
+    ],
+    "constraints_assumptions": [
+      "bounds default (-5, 5)",
+      "global minimum approx (-1.704, 0.678), value -1.519",
+      "random search: no memory between iterations",
+      "simulated annealing: initial_temperature=100",
+      "simulated annealing: cooling_rate=0.97",
+      "min_temperature=1e-6",
+      "step_size bounded to 0.5 * range",
+      "candidate points clamped within bounds",
+      "adaptive step size (shrink late, increase on stagnation)",
+      "accept uphill moves with exp((current-new)/temperature)"
+    ],
+    "process_artifacts": [
+      "cd target_function_minimization",
+      "cd examples/function_minimization",
+      "python ../../openevolve-run.py initial_program.py evaluator.py",
+      "python ../../openevolve-run.py initial_program.py evaluator.py --config config.yaml",
+      "config.yaml",
+      "initial_program.py",
+      "evaluator.py",
+      "results table (scores: value, distance, std dev, speed, reliability)"
+    ]
+  }
+}

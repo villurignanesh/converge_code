@@ -23,10 +23,18 @@ class GenerateValidateConfig:
     trace_dir: Path | None = Path("traces")
     include_agent_behavior_templates: bool = False
     max_feedback_chars: int = 4000
-    actions_file_path: str = "intelligence/actions.txt"
+    prompt_profile: str = "generate_validate"
+    target_file_path: str = "intelligence/actions.txt"
     output_log_path: str = "outputs/all_mazes_log.txt"
+    score_regex: str = r"AVERAGESCORE:\s*([0-9]+(?:\.[0-9]+)?)"
+    sum_radii_regex: str = r"SUM_RADII:\s*([0-9]+(?:\.[0-9]+)?)"
     maze_examples_path: str = "src/maze examples.txt"
+    max_possible_score: float | None = None
     optimizer: OptimizerConfig = field(default_factory=OptimizerConfig)
+
+    @property
+    def actions_file_path(self) -> str:
+        return self.target_file_path
 
 
 class GenerateValidateAgent:
@@ -96,7 +104,7 @@ class GenerateValidateAgent:
                 best_plan = plan
                 best_log = log_content
                 best_run = effective_run
-                best_actions = self._read_actions(out_dir)
+                best_actions = self._read_target_file(out_dir)
                 (out_dir / "best_actions.txt").write_text(best_actions, encoding="utf-8")
             feedback_sa = self._llm_feedback_from_log(
                 description_summary=description_summary,
@@ -106,7 +114,7 @@ class GenerateValidateAgent:
                 score=score,
                 previous_score=previous_score,
                 best_score_so_far=best_score,
-                actions_content=self._read_actions(out_dir),
+                actions_content=self._read_target_file(out_dir),
                 feedback_path=out_dir / "sa" / "sa_feedback.jsonl",
             )
             if self.config.optimizer.greedy_candidates_per_iter <= 0:
@@ -161,15 +169,16 @@ class GenerateValidateAgent:
         candidate_id: int | None = None,
         total_candidates: int | None = None,
     ) -> dict[str, Any]:
-        system = render_prompt("generate_validate", "generate_system")
+        system = render_prompt(self._prompt_section(), "generate_system")
         feedback_payload = feedback.strip()
         max_feedback = self.config.max_feedback_chars
         if max_feedback > 0 and len(feedback_payload) > max_feedback:
             feedback_payload = feedback_payload[:max_feedback].rsplit("\n", 1)[0].strip()
         best_actions_path = out_dir / "best_actions.txt"
         best_actions = best_actions_path.read_text(encoding="utf-8", errors="ignore") if best_actions_path.exists() else ""
+        current_content = self._read_target_file(out_dir)
         user = render_prompt(
-            "generate_validate",
+            self._prompt_section(),
             "generate_user",
             task_summary=description_summary,
             out_dir=str(out_dir),
@@ -180,7 +189,11 @@ class GenerateValidateAgent:
             total_candidates=total_candidates,
             previous_feedback=feedback_payload,
             best_actions=best_actions,
-            actions_file_path=self.config.actions_file_path,
+            best_content=best_actions,
+            target_content=current_content,
+            current_content=current_content,
+            actions_file_path=self.config.target_file_path,
+            target_file_path=self.config.target_file_path,
         )
         messages = [
             {"role": "system", "content": system},
@@ -221,7 +234,7 @@ class GenerateValidateAgent:
         if not isinstance(files, list) or not files:
             raise ValueError("Plan JSON must contain non-empty 'files' list.")
         written: list[str] = []
-        allowed = self.config.actions_file_path.strip().lstrip("/")
+        allowed = self.config.target_file_path.strip().lstrip("/")
         for f in files:
             rel = str(f.get("path", "")).lstrip("/").strip()
             content = f.get("content", "")
@@ -273,20 +286,22 @@ class GenerateValidateAgent:
         if greedy_candidates > 0:
             greedy_iter_dir.mkdir(parents=True, exist_ok=True)
         if iteration == 1:
-            actions_content = self._read_actions(out_dir)
+            actions_content = self._read_target_file(out_dir)
             if not actions_content.strip():
-                raise ValueError("Missing base actions.txt for iteration 1.")
+                raise ValueError("Missing base target file content for iteration 1.")
             effective_run = run_command or ""
             if not effective_run:
                 raise ValueError("Missing run command. Provide --run-cmd or include run_command in the plan JSON.")
             log_path = out_dir / self.config.output_log_path
+            log_path.parent.mkdir(parents=True, exist_ok=True)
             if log_path.exists():
                 log_path.unlink()
             run_result = self.env.execute(effective_run, cwd=str(out_dir), timeout=self.config.validate_timeout_s)
             log_content = self._read_output_log(out_dir)
             score = self._score_from_log(log_content)
+            sum_radii = self._sum_radii_from_log(log_content)
             candidate_dir = iter_dir / "cand_0"
-            actions_snapshot = candidate_dir / self.config.actions_file_path
+            actions_snapshot = candidate_dir / self.config.target_file_path
             log_snapshot = candidate_dir / self.config.output_log_path
             actions_snapshot.parent.mkdir(parents=True, exist_ok=True)
             log_snapshot.parent.mkdir(parents=True, exist_ok=True)
@@ -298,9 +313,10 @@ class GenerateValidateAgent:
                     "iteration": iteration,
                     "candidate_id": 0,
                     "score": score,
+                        "sum_radii": sum_radii,
                     "run_command": effective_run,
                     "returncode": run_result.get("returncode"),
-                    "actions_file_path": self.config.actions_file_path,
+                    "actions_file_path": self.config.target_file_path,
                     "actions_content": actions_content,
                     "log_path": self.config.output_log_path,
                     "log_content": log_content,
@@ -308,7 +324,7 @@ class GenerateValidateAgent:
             )
             if greedy_candidates > 0:
                 greedy_candidate_dir = greedy_iter_dir / "cand_0"
-                greedy_actions_snapshot = greedy_candidate_dir / self.config.actions_file_path
+                greedy_actions_snapshot = greedy_candidate_dir / self.config.target_file_path
                 greedy_log_snapshot = greedy_candidate_dir / self.config.output_log_path
                 greedy_actions_snapshot.parent.mkdir(parents=True, exist_ok=True)
                 greedy_log_snapshot.parent.mkdir(parents=True, exist_ok=True)
@@ -320,9 +336,10 @@ class GenerateValidateAgent:
                         "iteration": iteration,
                         "candidate_id": 0,
                         "score": score,
+                        "sum_radii": sum_radii,
                         "run_command": effective_run,
                         "returncode": run_result.get("returncode"),
-                        "actions_file_path": self.config.actions_file_path,
+                        "actions_file_path": self.config.target_file_path,
                         "actions_content": actions_content,
                         "log_path": self.config.output_log_path,
                         "log_content": log_content,
@@ -334,7 +351,7 @@ class GenerateValidateAgent:
             accepted_run = effective_run
             accepted_log = log_content
             accepted_plan = {
-                "files": [{"path": self.config.actions_file_path, "content": actions_content}],
+                "files": [{"path": self.config.target_file_path, "content": actions_content}],
                 "notes": "base actions",
             }
             if greedy_candidates > 0:
@@ -360,15 +377,17 @@ class GenerateValidateAgent:
                 if not effective_run:
                     raise ValueError("Missing run command. Provide --run-cmd or include run_command in the plan JSON.")
                 log_path = out_dir / self.config.output_log_path
+                log_path.parent.mkdir(parents=True, exist_ok=True)
                 if log_path.exists():
                     log_path.unlink()
                 run_result = self.env.execute(effective_run, cwd=str(out_dir), timeout=self.config.validate_timeout_s)
                 log_content = self._read_output_log(out_dir)
                 score = self._score_from_log(log_content)
-                actions_content = self._read_actions(out_dir)
+                sum_radii = self._sum_radii_from_log(log_content)
+                actions_content = self._read_target_file(out_dir)
                 if candidate_id < sa_candidates:
                     candidate_dir = iter_dir / f"cand_{candidate_id}"
-                    actions_snapshot = candidate_dir / self.config.actions_file_path
+                    actions_snapshot = candidate_dir / self.config.target_file_path
                     log_snapshot = candidate_dir / self.config.output_log_path
                     actions_snapshot.parent.mkdir(parents=True, exist_ok=True)
                     log_snapshot.parent.mkdir(parents=True, exist_ok=True)
@@ -380,9 +399,10 @@ class GenerateValidateAgent:
                             "iteration": iteration,
                             "candidate_id": candidate_id,
                             "score": score,
+                            "sum_radii": sum_radii,
                             "run_command": effective_run,
                             "returncode": run_result.get("returncode"),
-                            "actions_file_path": self.config.actions_file_path,
+                            "actions_file_path": self.config.target_file_path,
                             "actions_content": actions_content,
                             "log_path": self.config.output_log_path,
                             "log_content": log_content,
@@ -395,6 +415,7 @@ class GenerateValidateAgent:
                                 "iteration": iteration,
                                 "candidate_id": candidate_id,
                                 "score": score,
+                            "sum_radii": sum_radii,
                                 "temperature": temperature,
                                 "run_command": effective_run,
                                 "returncode": run_result.get("returncode"),
@@ -418,7 +439,7 @@ class GenerateValidateAgent:
                             accepted_actions = actions_content
                 if greedy_candidates > 0 and candidate_id < greedy_candidates:
                     greedy_candidate_dir = greedy_iter_dir / f"cand_{candidate_id}"
-                    greedy_actions_snapshot = greedy_candidate_dir / self.config.actions_file_path
+                    greedy_actions_snapshot = greedy_candidate_dir / self.config.target_file_path
                     greedy_log_snapshot = greedy_candidate_dir / self.config.output_log_path
                     greedy_actions_snapshot.parent.mkdir(parents=True, exist_ok=True)
                     greedy_log_snapshot.parent.mkdir(parents=True, exist_ok=True)
@@ -430,9 +451,10 @@ class GenerateValidateAgent:
                             "iteration": iteration,
                             "candidate_id": candidate_id,
                             "score": score,
+                            "sum_radii": sum_radii,
                             "run_command": effective_run,
                             "returncode": run_result.get("returncode"),
-                            "actions_file_path": self.config.actions_file_path,
+                            "actions_file_path": self.config.target_file_path,
                             "actions_content": actions_content,
                             "log_path": self.config.output_log_path,
                             "log_content": log_content,
@@ -450,7 +472,7 @@ class GenerateValidateAgent:
             greedy_best = None
         if greedy_best is not None:
             greedy_cand_dir = greedy_iter_dir / f"cand_{greedy_best}"
-            greedy_actions_path = greedy_cand_dir / self.config.actions_file_path
+            greedy_actions_path = greedy_cand_dir / self.config.target_file_path
             greedy_log_path = greedy_cand_dir / self.config.output_log_path
             greedy_actions_path.parent.mkdir(parents=True, exist_ok=True)
             greedy_log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -462,11 +484,14 @@ class GenerateValidateAgent:
                     "iteration": iteration,
                     "candidate_id": greedy_best,
                     "score": float(greedy_best_score),
+                    "sum_radii": self._sum_radii_from_log(greedy_best_log),
                     "run_command": greedy_best_run,
                 },
             )
-        (out_dir / self.config.actions_file_path).write_text(accepted_actions, encoding="utf-8")
-        (out_dir / self.config.output_log_path).write_text(accepted_log, encoding="utf-8")
+        (out_dir / self.config.target_file_path).write_text(accepted_actions, encoding="utf-8")
+        output_log_path = out_dir / self.config.output_log_path
+        output_log_path.parent.mkdir(parents=True, exist_ok=True)
+        output_log_path.write_text(accepted_log, encoding="utf-8")
         accepted_plan["sa_candidate"] = accepted
         accepted_plan["greedy_candidate"] = greedy_best
         accepted_plan["greedy_score"] = greedy_best_score
@@ -478,6 +503,7 @@ class GenerateValidateAgent:
                 "iteration": iteration,
                 "candidate_id": accepted,
                 "score": float(accepted_score or 0.0),
+                "sum_radii": self._sum_radii_from_log(accepted_log),
                 "run_command": accepted_run,
             },
         )
@@ -494,16 +520,22 @@ class GenerateValidateAgent:
         return accepted_plan, float(accepted_score or 0.0), accepted_run, accepted_log
 
     def _score_from_log(self, log_content: str) -> float:
-        match = re.search(r"AVERAGESCORE:\s*([0-9]+(?:\.[0-9]+)?)", log_content)
+        match = re.search(self.config.score_regex, log_content)
         if not match:
             return float("-inf")
         return float(match.group(1))
 
-    def _read_actions(self, out_dir: Path) -> str:
-        actions_path = out_dir / self.config.actions_file_path
-        if not actions_path.exists():
+    def _sum_radii_from_log(self, log_content: str) -> float | None:
+        match = re.search(self.config.sum_radii_regex, log_content)
+        if not match:
+            return None
+        return float(match.group(1))
+
+    def _read_target_file(self, out_dir: Path) -> str:
+        target_path = out_dir / self.config.target_file_path
+        if not target_path.exists():
             return ""
-        return actions_path.read_text(encoding="utf-8", errors="ignore")
+        return target_path.read_text(encoding="utf-8", errors="ignore")
 
     def _read_output_log(self, out_dir: Path) -> str:
         log_path = out_dir / self.config.output_log_path
@@ -512,6 +544,8 @@ class GenerateValidateAgent:
         return log_path.read_text(encoding="utf-8", errors="ignore")
 
     def _per_maze_summary(self, log_content: str) -> str:
+        if self.config.prompt_profile != "generate_validate":
+            return ""
         summaries: list[str] = []
         maze_scores = {int(m.group(1)): m.group(2) for m in re.finditer(r"^MAZE(\d+):\s*(.+)$", log_content, re.M)}
         output_blocks = re.split(r"^MAZE(\d+)\s+OUTPUT:\s*$", log_content, flags=re.M)
@@ -534,12 +568,18 @@ class GenerateValidateAgent:
         return "\n".join(summaries)
 
     def _read_maze_examples(self) -> str:
+        if self.config.prompt_profile != "generate_validate":
+            return ""
         maze_path = Path(self.config.maze_examples_path)
         if not maze_path.exists():
             return ""
         return maze_path.read_text(encoding="utf-8", errors="ignore")
 
     def _max_average_score_from_maze_examples(self) -> float | None:
+        if self.config.max_possible_score is not None:
+            return self.config.max_possible_score
+        if self.config.prompt_profile != "generate_validate":
+            return None
         maze_examples = self._read_maze_examples()
         if not maze_examples:
             return None
@@ -570,8 +610,8 @@ class GenerateValidateAgent:
         return (sum(puzzle_counts) / len(puzzle_counts)) * 10.0
 
     def _summarize_description(self, description: str) -> str:
-        system = render_prompt("generate_validate", "summary_system")
-        user = render_prompt("generate_validate", "summary_user", task=description)
+        system = render_prompt(self._prompt_section(), "summary_system")
+        user = render_prompt(self._prompt_section(), "summary_user", task=description)
         messages = [
             {"role": "system", "content": system},
             {"role": "user", "content": user},
@@ -626,10 +666,10 @@ class GenerateValidateAgent:
         actions_content: str | None = None,
         feedback_path: Path,
     ) -> str:
-        system = render_prompt("generate_validate", "sa_feedback_system")
-        actions_payload = actions_content if actions_content is not None else self._read_actions(out_dir)
+        system = render_prompt(self._prompt_section(), "sa_feedback_system")
+        actions_payload = actions_content if actions_content is not None else self._read_target_file(out_dir)
         user = render_prompt(
-            "generate_validate",
+            self._prompt_section(),
             "sa_feedback_user",
             task_summary=description_summary,
             iteration=iteration,
@@ -638,9 +678,11 @@ class GenerateValidateAgent:
             best_score_so_far=best_score_so_far,
             max_possible_score=self._max_average_score_from_maze_examples(),
             log_content=log_content,
-            actions_file_path=self.config.actions_file_path,
+            actions_file_path=self.config.target_file_path,
+            target_file_path=self.config.target_file_path,
             maze_examples=self._read_maze_examples(),
             actions_content=actions_payload,
+            target_content=actions_payload,
             per_maze_summary=self._per_maze_summary(log_content),
         )
         messages = [
@@ -661,7 +703,10 @@ class GenerateValidateAgent:
         payload = _extract_json_payload(raw)
         feedback = str(payload.get("feedback", "")).strip()
         if not feedback:
-            feedback = "Use the log to adjust actions for better maze coverage."
+            if self.config.prompt_profile == "generate_validate":
+                feedback = "Use the log to adjust actions for better maze coverage."
+            else:
+                feedback = "Use the log to improve the target file."
         self._append_jsonl(
             feedback_path,
             {
@@ -674,6 +719,9 @@ class GenerateValidateAgent:
         if self._trace:
             self._trace.write("iteration_end", {"iteration": iteration, "score": score, "feedback": feedback})
         return feedback
+
+    def _prompt_section(self) -> str:
+        return self.config.prompt_profile
 
     def _append_jsonl(self, path: Path, payload: dict[str, Any]) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)

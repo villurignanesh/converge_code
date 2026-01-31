@@ -1,0 +1,714 @@
+{
+  "edge_cases": [
+    {
+      "name": "Empty ticket timestamp string",
+      "description": "Ticket time parsing should handle strings shorter than required format length.",
+      "input": "DateTime.parseTicketTime(\"\")",
+      "expected_behavior": "Returns default DateTime (all fields 0) without throwing."
+    },
+    {
+      "name": "Malformed ticket timestamp format",
+      "description": "Ticket time parsing should not crash on non-numeric or unexpected separators.",
+      "input": "DateTime.parseTicketTime(\"2022-04-23T02:41:01\")",
+      "expected_behavior": "Returns default or partially parsed DateTime; no exception propagates."
+    },
+    {
+      "name": "Ticket timestamp with valid prefix but invalid numeric fields",
+      "description": "stoi failures should be caught.",
+      "input": "DateTime.parseTicketTime(\"2022_XX_23 02:41:01.647934\")",
+      "expected_behavior": "Returns default DateTime (or fields left at 0 for failed conversions); no exception propagates."
+    },
+    {
+      "name": "Date parsing with missing delimiters",
+      "description": "parseDate uses stringstream with delimiter char; missing delimiters can lead to partial parse.",
+      "input": "DateTime.parseDate(\"01052022\")",
+      "expected_behavior": "Does not crash; resulting DateTime fields may be incorrect/zero; downstream validation should reject invalid dates if required."
+    },
+    {
+      "name": "Date parsing with invalid numbers",
+      "description": "Non-numeric month/day/year should be handled safely.",
+      "input": "DateTime.parseDate(\"a/b/c\")",
+      "expected_behavior": "Does not crash; fields remain default/zero; downstream validation should reject if required."
+    },
+    {
+      "name": "DateTime comparison with default values",
+      "description": "Ordering operators should behave consistently even when fields are 0.",
+      "input": "Compare DateTime() with DateTime.parseDate(\"1/1/2022\")",
+      "expected_behavior": "Default DateTime is treated as earlier; comparisons are deterministic."
+    },
+    {
+      "name": "toDays approximation boundary",
+      "description": "toDays uses year*365 + month*30 + day; month/day out of range can distort ordering.",
+      "input": "DateTime{2022, 13, 40, 0,0,0}.toDays()",
+      "expected_behavior": "Returns a computed value without crash; validation should prevent invalid month/day if required."
+    },
+    {
+      "name": "Ticket status string empty",
+      "description": "Ticket.parseFeatures should handle empty status.",
+      "input": "Ticket.status=\"\"; Ticket.parseFeatures()",
+      "expected_behavior": "features map remains empty; no crash."
+    },
+    {
+      "name": "Ticket status string without '=' tokens",
+      "description": "Status parsing should ignore tokens without '='.",
+      "input": "Ticket.status=\"STRUCTURE, VOLTAGE, GROUND\"; Ticket.parseFeatures()",
+      "expected_behavior": "features map remains empty; no crash."
+    },
+    {
+      "name": "Ticket status string with extra whitespace",
+      "description": "Key/value trimming should remove leading/trailing whitespace.",
+      "input": "Ticket.status=\" STRUCTURE = POLE , VOLTAGE = HIGH \"; Ticket.parseFeatures()",
+      "expected_behavior": "features contains keys \"STRUCTURE\" and \"VOLTAGE\" with values \"POLE\" and \"HIGH\" (trimmed)."
+    },
+    {
+      "name": "Ticket status string with duplicate keys",
+      "description": "Later tokens may overwrite earlier ones in map.",
+      "input": "Ticket.status=\"VOLTAGE=LOW, VOLTAGE=HIGH\"; Ticket.parseFeatures()",
+      "expected_behavior": "features[\"VOLTAGE\"] equals \"HIGH\" (last write wins)."
+    },
+    {
+      "name": "Ticket status string with empty key or value",
+      "description": "Edge tokens like \"=X\" or \"K=\" should not crash.",
+      "input": "Ticket.status=\"=X, K=\"; Ticket.parseFeatures()",
+      "expected_behavior": "Either stores empty key/value entries or ignores them; must not crash; behavior should be defined and consistent."
+    },
+    {
+      "name": "Ticket update log with zero lines",
+      "description": "Ticket.lines may be empty; reporting/similarity should handle it.",
+      "input": "Ticket.lines=[]",
+      "expected_behavior": "No crash; similarity/analytics should treat as no remarks."
+    },
+    {
+      "name": "Ticket update log with non-sequential line numbers",
+      "description": "Line numbers may not be contiguous or ordered.",
+      "input": "Ticket.lines=[{lineNumber:10,...},{lineNumber:2,...}]",
+      "expected_behavior": "System should either sort by lineNumber/timestamp when needed or document that insertion order is used; must not crash."
+    },
+    {
+      "name": "Ticket end time earlier than start time",
+      "description": "Invalid time range should be detected.",
+      "input": "Ticket.startTime=2022-01-02; Ticket.endTime=2022-01-01",
+      "expected_behavior": "Validation fails or duration treated as 0; must not produce negative durations in outputs."
+    },
+    {
+      "name": "Unknown substation code in ticket",
+      "description": "Tickets may reference substations outside EB/OF/RL/TM/HD.",
+      "input": "Ticket.substation=\"XX\"",
+      "expected_behavior": "Ticket is rejected or handled as 'unknown'; similarity search limited accordingly; no crash."
+    },
+    {
+      "name": "Hospital mapping missing",
+      "description": "Hospital ID not present in HOSPITAL_SUBSTATION.",
+      "input": "hospitalId=\"H999\"",
+      "expected_behavior": "Optimization/reporting should return an error or skip hospital; no crash."
+    },
+    {
+      "name": "Similarity search with Y=0 or Z=0",
+      "description": "Requesting zero similar tickets should return empty result.",
+      "input": "Y=0 or Z=0",
+      "expected_behavior": "Returns empty list; no crash."
+    },
+    {
+      "name": "Similarity search with Y/Z greater than available tickets",
+      "description": "Requesting more results than exist should cap to available count.",
+      "input": "Y=1000 with only 5 eligible tickets",
+      "expected_behavior": "Returns 5 results; no out-of-range access."
+    },
+    {
+      "name": "Text analytics with K=0",
+      "description": "Top-K frequent words with K=0 should return empty.",
+      "input": "K=0",
+      "expected_behavior": "Returns empty list/map; no crash."
+    },
+    {
+      "name": "Text analytics with K larger than unique words",
+      "description": "Should return all unique words if fewer than K.",
+      "input": "K=100 with only 12 unique words",
+      "expected_behavior": "Returns 12 entries; no padding with nulls."
+    },
+    {
+      "name": "Text analytics with punctuation/case",
+      "description": "Word counting should define normalization (case folding, punctuation stripping).",
+      "input": "comments=\"Power OUTAGE, outage.\"",
+      "expected_behavior": "Either counts as same word (normalized) or separate; must be consistent and documented."
+    },
+    {
+      "name": "Surgery record difficulty out of range",
+      "description": "Difficulty is specified 1-10; out-of-range should be rejected.",
+      "input": "difficulty=0 or 11",
+      "expected_behavior": "Validation error; record not stored."
+    },
+    {
+      "name": "Surgery record negative or zero time",
+      "description": "Time in minutes must be positive.",
+      "input": "timeMinutes=0 or -5",
+      "expected_behavior": "Validation error; record not stored."
+    },
+    {
+      "name": "Optimization with CAP=0",
+      "description": "No capacity to distribute should yield zero allocations.",
+      "input": "CAP=0",
+      "expected_behavior": "All teams receive 0; objective computed accordingly; no division-by-zero."
+    },
+    {
+      "name": "Optimization with extremely large CAP",
+      "description": "Large capacity should not overflow and should respect any max-per-team constraints if defined.",
+      "input": "CAP=1e9",
+      "expected_behavior": "Completes without overflow; allocations remain within defined bounds (or unbounded if none)."
+    }
+  ],
+  "constraints": [
+    {
+      "name": "Supported substations set",
+      "description": "Ticket database and analytics must support substations EB, OF, HD, TM, RL as primary set; any other substation must be explicitly handled (reject or mark unknown).",
+      "type": "invariant"
+    },
+    {
+      "name": "Hospital-to-substation mapping completeness",
+      "description": "Hospitals H1..H5 must map to substations exactly as: H1->EB, H2->OF, H3->RL, H4->TM, H5->HD.",
+      "type": "invariant"
+    },
+    {
+      "name": "Ticket time parsing safety",
+      "description": "DateTime.parseTicketTime must not throw exceptions for any input string; failures must be contained and return a safe default/partial DateTime.",
+      "type": "postcondition"
+    },
+    {
+      "name": "Date parsing safety",
+      "description": "DateTime.parseDate must not throw exceptions for any input string; invalid formats must not crash the program.",
+      "type": "postcondition"
+    },
+    {
+      "name": "DateTime ordering consistency",
+      "description": "operator< must define a strict weak ordering; for any a,b,c: if a<b and b<c then a<c; and not (a<b and b<a).",
+      "type": "invariant"
+    },
+    {
+      "name": "Ticket feature extraction trimming",
+      "description": "Ticket.parseFeatures must trim whitespace around keys and values extracted from status tokens.",
+      "type": "postcondition"
+    },
+    {
+      "name": "Ticket feature extraction robustness",
+      "description": "Ticket.parseFeatures must ignore tokens without '=' and must not crash on malformed tokens.",
+      "type": "postcondition"
+    },
+    {
+      "name": "Ticket update log append-only semantics",
+      "description": "Ticket update log must preserve all added lines; adding a new repair step must not delete or overwrite existing steps (except explicitly allowed edits).",
+      "type": "invariant"
+    },
+    {
+      "name": "Ticket time range validity",
+      "description": "If endTime is present, endTime must be >= startTime; otherwise ticket duration calculations must not produce negative values.",
+      "type": "precondition"
+    },
+    {
+      "name": "Similarity search scope (same substation)",
+      "description": "Module N4 must only consider prior tickets with the same substation as the query ticket.",
+      "type": "invariant"
+    },
+    {
+      "name": "Similarity search scope (different substations)",
+      "description": "Module N5 must only consider tickets from substations different from the query ticket's substation.",
+      "type": "invariant"
+    },
+    {
+      "name": "Similarity search result size",
+      "description": "Returned similar-ticket list size must be min(requested, eligible_count) and never exceed requested.",
+      "type": "postcondition"
+    },
+    {
+      "name": "Text analytics substation filter",
+      "description": "Top-K frequent words must be computed only from tickets belonging to the specified substation.",
+      "type": "invariant"
+    },
+    {
+      "name": "Text analytics K validity",
+      "description": "K must be >= 0; negative K must be rejected.",
+      "type": "precondition"
+    },
+    {
+      "name": "Surgery difficulty bounds",
+      "description": "Surgery difficulty must be an integer in [1,10].",
+      "type": "precondition"
+    },
+    {
+      "name": "Surgery time bounds",
+      "description": "Surgery time in minutes must be > 0.",
+      "type": "precondition"
+    },
+    {
+      "name": "Hierarchy integrity",
+      "description": "Each surgeon belongs to exactly one team; each team belongs to exactly one hospital; references must be valid (no dangling IDs).",
+      "type": "invariant"
+    },
+    {
+      "name": "Optimization capacity conservation",
+      "description": "Total allocated capacity across all teams must equal CAP (or be <= CAP if partial allocation is allowed); must never exceed CAP.",
+      "type": "postcondition"
+    },
+    {
+      "name": "Optimization non-negativity",
+      "description": "Allocated capacity per team must be >= 0.",
+      "type": "postcondition"
+    }
+  ],
+  "test_scenarios": [
+    {
+      "name": "Parse valid ticket timestamp",
+      "inputs": {
+        "function": "DateTime.parseTicketTime",
+        "timeStr": "2022_04_23 02:41:01.647934"
+      },
+      "expected_outputs": {
+        "year": 2022,
+        "month": 4,
+        "day": 23,
+        "hour": 2,
+        "minute": 41,
+        "second": 1
+      }
+    },
+    {
+      "name": "Parse invalid ticket timestamp returns default",
+      "inputs": {
+        "function": "DateTime.parseTicketTime",
+        "timeStr": "bad"
+      },
+      "expected_outputs": {
+        "year": 0,
+        "month": 0,
+        "day": 0,
+        "hour": 0,
+        "minute": 0,
+        "second": 0
+      }
+    },
+    {
+      "name": "Parse valid date",
+      "inputs": {
+        "function": "DateTime.parseDate",
+        "dateStr": "1/5/2022"
+      },
+      "expected_outputs": {
+        "month": 1,
+        "day": 5,
+        "year": 2022
+      }
+    },
+    {
+      "name": "DateTime ordering",
+      "inputs": {
+        "a": "2022_01_01 00:00:00.000000",
+        "b": "2022_01_01 00:00:01.000000"
+      },
+      "expected_outputs": {
+        "a_lt_b": true,
+        "b_lt_a": false,
+        "a_le_b": true,
+        "b_ge_a": true
+      }
+    },
+    {
+      "name": "Ticket feature extraction basic",
+      "inputs": {
+        "ticket": {
+          "status": "STRUCTURE=POLE, VOLTAGE=HIGH, GROUND=DRY"
+        }
+      },
+      "expected_outputs": {
+        "features": {
+          "STRUCTURE": "POLE",
+          "VOLTAGE": "HIGH",
+          "GROUND": "DRY"
+        }
+      }
+    },
+    {
+      "name": "Ticket feature extraction trims whitespace",
+      "inputs": {
+        "ticket": {
+          "status": " STRUCTURE = POLE , VOLTAGE = HIGH "
+        }
+      },
+      "expected_outputs": {
+        "features": {
+          "STRUCTURE": "POLE",
+          "VOLTAGE": "HIGH"
+        }
+      }
+    },
+    {
+      "name": "Ticket feature extraction ignores malformed tokens",
+      "inputs": {
+        "ticket": {
+          "status": "STRUCTURE, VOLTAGE=LOW, ,GROUND"
+        }
+      },
+      "expected_outputs": {
+        "features": {
+          "VOLTAGE": "LOW"
+        }
+      }
+    },
+    {
+      "name": "Same-substation similarity search returns only same substation",
+      "inputs": {
+        "module": "N4",
+        "Y": 3,
+        "queryTicket": {
+          "ticketId": "TQ",
+          "substation": "EB",
+          "status": "STRUCTURE=POLE, VOLTAGE=HIGH"
+        },
+        "ticketDatabase": [
+          {
+            "ticketId": "T1",
+            "substation": "EB",
+            "status": "STRUCTURE=POLE, VOLTAGE=HIGH"
+          },
+          {
+            "ticketId": "T2",
+            "substation": "OF",
+            "status": "STRUCTURE=POLE, VOLTAGE=HIGH"
+          },
+          {
+            "ticketId": "T3",
+            "substation": "EB",
+            "status": "STRUCTURE=BOX, VOLTAGE=LOW"
+          }
+        ]
+      },
+      "expected_outputs": {
+        "result_ticket_ids_subset_of": [
+          "T1",
+          "T3"
+        ],
+        "result_excludes_ticket_ids": [
+          "T2"
+        ],
+        "result_size_max": 3
+      }
+    },
+    {
+      "name": "Different-substation similarity search excludes query substation",
+      "inputs": {
+        "module": "N5",
+        "Z": 2,
+        "queryTicket": {
+          "ticketId": "TQ",
+          "substation": "EB",
+          "status": "STRUCTURE=POLE, VOLTAGE=HIGH"
+        },
+        "ticketDatabase": [
+          {
+            "ticketId": "T1",
+            "substation": "EB",
+            "status": "STRUCTURE=POLE, VOLTAGE=HIGH"
+          },
+          {
+            "ticketId": "T2",
+            "substation": "OF",
+            "status": "STRUCTURE=POLE, VOLTAGE=HIGH"
+          },
+          {
+            "ticketId": "T3",
+            "substation": "RL",
+            "status": "STRUCTURE=POLE, VOLTAGE=LOW"
+          }
+        ]
+      },
+      "expected_outputs": {
+        "result_ticket_ids_subset_of": [
+          "T2",
+          "T3"
+        ],
+        "result_excludes_ticket_ids": [
+          "T1"
+        ],
+        "result_size_max": 2
+      }
+    },
+    {
+      "name": "Similarity search with Y greater than eligible count",
+      "inputs": {
+        "module": "N4",
+        "Y": 10,
+        "queryTicket": {
+          "ticketId": "TQ",
+          "substation": "TM",
+          "status": "STRUCTURE=POLE"
+        },
+        "ticketDatabase": [
+          {
+            "ticketId": "T1",
+            "substation": "TM",
+            "status": "STRUCTURE=POLE"
+          },
+          {
+            "ticketId": "T2",
+            "substation": "TM",
+            "status": "STRUCTURE=BOX"
+          }
+        ]
+      },
+      "expected_outputs": {
+        "result_size": 2,
+        "result_contains_all_eligible": true
+      }
+    },
+    {
+      "name": "Text analytics top-K for a substation",
+      "inputs": {
+        "module": "N6",
+        "substation": "EB",
+        "K": 3,
+        "tickets": [
+          {
+            "ticketId": "T1",
+            "substation": "EB",
+            "lines": [
+              {
+                "remark": "Transformer failure at pole"
+              }
+            ]
+          },
+          {
+            "ticketId": "T2",
+            "substation": "EB",
+            "lines": [
+              {
+                "remark": "Pole fire and transformer failure"
+              }
+            ]
+          },
+          {
+            "ticketId": "T3",
+            "substation": "OF",
+            "lines": [
+              {
+                "remark": "Unrelated outage"
+              }
+            ]
+          }
+        ]
+      },
+      "expected_outputs": {
+        "only_counts_from_substation": "EB",
+        "top_k_size_max": 3,
+        "top_words_include": [
+          "transformer",
+          "failure",
+          "pole"
+        ]
+      }
+    },
+    {
+      "name": "Text analytics with K=0 returns empty",
+      "inputs": {
+        "module": "N6",
+        "substation": "EB",
+        "K": 0,
+        "tickets": [
+          {
+            "ticketId": "T1",
+            "substation": "EB",
+            "lines": [
+              {
+                "remark": "anything"
+              }
+            ]
+          }
+        ]
+      },
+      "expected_outputs": {
+        "top_words": []
+      }
+    },
+    {
+      "name": "Surgery record validation accepts bounds",
+      "inputs": {
+        "module": "N9",
+        "record": {
+          "hospitalId": "H1",
+          "teamId": "TeamA",
+          "surgeonId": "S1",
+          "timeMinutes": 120,
+          "difficulty": 10
+        }
+      },
+      "expected_outputs": {
+        "record_stored": true
+      }
+    },
+    {
+      "name": "Surgery record validation rejects difficulty out of range",
+      "inputs": {
+        "module": "N9",
+        "record": {
+          "hospitalId": "H1",
+          "teamId": "TeamA",
+          "surgeonId": "S1",
+          "timeMinutes": 120,
+          "difficulty": 11
+        }
+      },
+      "expected_outputs": {
+        "record_stored": false,
+        "error": "difficulty_out_of_range"
+      }
+    },
+    {
+      "name": "Surgery record validation rejects non-positive time",
+      "inputs": {
+        "module": "N9",
+        "record": {
+          "hospitalId": "H1",
+          "teamId": "TeamA",
+          "surgeonId": "S1",
+          "timeMinutes": 0,
+          "difficulty": 5
+        }
+      },
+      "expected_outputs": {
+        "record_stored": false,
+        "error": "invalid_time_minutes"
+      }
+    },
+    {
+      "name": "Optimization capacity conservation",
+      "inputs": {
+        "module": "N10",
+        "CAP": 100,
+        "teams": [
+          {
+            "hospitalId": "H1",
+            "teamId": "T1",
+            "expectedPerformance": 0.8
+          },
+          {
+            "hospitalId": "H2",
+            "teamId": "T2",
+            "expectedPerformance": 0.6
+          }
+        ]
+      },
+      "expected_outputs": {
+        "sum_allocations_equals_CAP": true,
+        "all_allocations_non_negative": true
+      }
+    },
+    {
+      "name": "Optimization with CAP=0",
+      "inputs": {
+        "module": "N10",
+        "CAP": 0,
+        "teams": [
+          {
+            "hospitalId": "H1",
+            "teamId": "T1",
+            "expectedPerformance": 0.8
+          }
+        ]
+      },
+      "expected_outputs": {
+        "allocations": {
+          "T1": 0
+        },
+        "sum_allocations": 0
+      }
+    },
+    {
+      "name": "Hospital mapping correctness",
+      "inputs": {
+        "mapping": "HOSPITAL_SUBSTATION"
+      },
+      "expected_outputs": {
+        "H1": "EB",
+        "H2": "OF",
+        "H3": "RL",
+        "H4": "TM",
+        "H5": "HD"
+      }
+    }
+  ],
+  "performance_requirements": [
+    {
+      "metric": "Ticket feature parsing throughput",
+      "limit": ">= 100000 tickets/min on reference machine",
+      "description": "Parsing status strings into feature maps should be linear in status length and avoid quadratic behavior."
+    },
+    {
+      "metric": "Similarity search time complexity",
+      "limit": "O(N * F) per query (baseline) or better",
+      "description": "For N eligible tickets and F extracted features, similarity scoring should scale linearly with N; must not exceed O(N log N) for ranking (e.g., using partial selection/heap) when returning top-Y/Z."
+    },
+    {
+      "metric": "Top-K word analytics time complexity",
+      "limit": "O(W) counting + O(U log U) sorting (or O(U log K) heap)",
+      "description": "W total words processed, U unique words. Must handle large comment corpora without excessive memory churn."
+    },
+    {
+      "metric": "Memory usage for ticket storage",
+      "limit": "<= 512 MB for 1,000,000 ticket lines",
+      "description": "Ticket lines and parsed features should not duplicate large strings unnecessarily; prefer sharing/normalization if implemented."
+    },
+    {
+      "metric": "Optimization runtime",
+      "limit": "<= 1 second for up to 500 teams",
+      "description": "Capacity allocation optimization should complete quickly for course-scale datasets; avoid exponential search."
+    },
+    {
+      "metric": "No unbounded growth in logs/outputs",
+      "limit": "Output files <= 50 MB per run (configurable)",
+      "description": "Reporting should be bounded; large datasets should be summarized rather than dumping raw records unless explicitly requested."
+    }
+  ],
+  "error_handling": [
+    {
+      "condition": "Input file missing/unreadable (tickets or surgery DB)",
+      "expected_response": "Return/print a clear error message; do not crash; exit with non-zero status or propagate error to caller."
+    },
+    {
+      "condition": "Malformed CSV/record line (wrong column count, invalid separators)",
+      "expected_response": "Skip the record with warning and continue, or fail-fast depending on mode; must not crash."
+    },
+    {
+      "condition": "Invalid ticket timestamp/date format",
+      "expected_response": "Parsing returns default/partial DateTime; record should be flagged invalid for time-based computations."
+    },
+    {
+      "condition": "Ticket endTime earlier than startTime",
+      "expected_response": "Reject ticket for duration-based analytics or clamp duration to 0; log validation error."
+    },
+    {
+      "condition": "Unknown substation code in ticket",
+      "expected_response": "Reject ticket or categorize as UNKNOWN; exclude from substation-specific analytics unless explicitly requested."
+    },
+    {
+      "condition": "Negative K/Y/Z parameters",
+      "expected_response": "Reject request with validation error; do not attempt processing."
+    },
+    {
+      "condition": "Hospital ID not in HOSPITAL_SUBSTATION",
+      "expected_response": "Reject optimization/report request for that hospital; log error; do not crash."
+    },
+    {
+      "condition": "Surgery record difficulty outside [1,10]",
+      "expected_response": "Reject record; return error code/message 'difficulty_out_of_range'."
+    },
+    {
+      "condition": "Surgery record timeMinutes <= 0",
+      "expected_response": "Reject record; return error code/message 'invalid_time_minutes'."
+    },
+    {
+      "condition": "Dangling hierarchy references (surgeon references missing team/hospital)",
+      "expected_response": "Reject the operation; maintain database consistency; log integrity error."
+    },
+    {
+      "condition": "Overflow/precision risk in time conversions (toDays/toHours) for extreme years",
+      "expected_response": "Detect out-of-range years and reject or clamp; must not overflow long long/double silently in critical calculations."
+    }
+  ]
+}

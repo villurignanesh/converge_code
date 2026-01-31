@@ -1,0 +1,437 @@
+{
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "OpenEvolve/ConvergeCode",
+      "type": "System",
+      "attributes": {
+        "kind": "structural",
+        "notes": "Used to optimize the power grid management algorithms"
+      }
+    },
+    {
+      "id": "N2",
+      "label": "initial_program.cpp",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "structural",
+        "notes": "Contains GREEDY optimization algorithms to be evolved"
+      }
+    },
+    {
+      "id": "N3",
+      "label": "evaluator.py",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "structural",
+        "notes": "Compiles and evaluates C++ programs, returns metrics"
+      }
+    },
+    {
+      "id": "N4",
+      "label": "main.cpp",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "structural",
+        "notes": "UI, evaluation mode, and program entry point (not evolved)"
+      }
+    },
+    {
+      "id": "N5",
+      "label": "support.hpp",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "structural",
+        "notes": "Data structures: TicketDatabase, SurgeonDatabase, Hospital (not evolved)"
+      }
+    },
+    {
+      "id": "N6",
+      "label": "evaluatePowerDistribution",
+      "type": "Interface",
+      "attributes": {
+        "kind": "functional",
+        "notes": "Returns PowerEval with total_points, energy_used, surgeries_scheduled"
+      }
+    },
+    {
+      "id": "N7",
+      "label": "evaluateInterruptions",
+      "type": "Interface",
+      "attributes": {
+        "kind": "functional",
+        "notes": "Returns CrewEval with customer_hours, crew assignments"
+      }
+    },
+    {
+      "id": "N8",
+      "label": "evaluateInterruptionsWithHospitals",
+      "type": "Interface",
+      "attributes": {
+        "kind": "functional",
+        "notes": "Extended crew dispatching with hospital priority weighting"
+      }
+    },
+    {
+      "id": "N9",
+      "label": "Requirement: Maximize surgery points during outage",
+      "type": "Requirement",
+      "attributes": {
+        "kind": "non-functional",
+        "notes": "Primary optimization objective for power distribution"
+      }
+    },
+    {
+      "id": "N10",
+      "label": "Requirement: Minimize customer interruption hours",
+      "type": "Requirement",
+      "attributes": {
+        "kind": "non-functional",
+        "notes": "Primary optimization objective for crew dispatching"
+      }
+    },
+    {
+      "id": "N11",
+      "label": "Constraint: Hospital backup capacity (CAP)",
+      "type": "Constraint",
+      "attributes": {
+        "kind": "constraint",
+        "notes": "Each hospital has limited backup power capacity in hours"
+      }
+    },
+    {
+      "id": "N12",
+      "label": "Constraint: Total available crews (TOT)",
+      "type": "Constraint",
+      "attributes": {
+        "kind": "constraint",
+        "notes": "Fixed number of repair crews to allocate across substations"
+      }
+    },
+    {
+      "id": "N13",
+      "label": "Constraint: Surgery difficulty 1-10",
+      "type": "Constraint",
+      "attributes": {
+        "kind": "constraint",
+        "notes": "Surgery points equal to difficulty level"
+      }
+    },
+    {
+      "id": "N14",
+      "label": "SUBSTATION_DATA",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "structural",
+        "notes": "Static data: EB, OF, RL, TM, HD substations with customer counts"
+      }
+    },
+    {
+      "id": "N15",
+      "label": "HOSPITAL_SUBSTATION mapping",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "structural",
+        "notes": "H1->EB, H2->OF, H3->RL, H4->TM, H5->HD"
+      }
+    },
+    {
+      "id": "N16",
+      "label": "TicketDatabase",
+      "type": "Module",
+      "attributes": {
+        "kind": "structural",
+        "notes": "Historical outage tickets with repair times"
+      }
+    },
+    {
+      "id": "N17",
+      "label": "SurgeonDatabase",
+      "type": "Module",
+      "attributes": {
+        "kind": "structural",
+        "notes": "Hospital teams, surgeons, surgery records"
+      }
+    },
+    {
+      "id": "N18",
+      "label": "Current Algorithm: Greedy by density",
+      "type": "Module",
+      "attributes": {
+        "kind": "functional",
+        "notes": "Power optimization: greedy selection by points/hour density"
+      }
+    },
+    {
+      "id": "N19",
+      "label": "Current Algorithm: Greedy marginal benefit",
+      "type": "Module",
+      "attributes": {
+        "kind": "functional",
+        "notes": "Crew dispatching: greedy by marginal customer-hour reduction"
+      }
+    },
+    {
+      "id": "N20",
+      "label": "Alternative: Dynamic Programming",
+      "type": "Module",
+      "attributes": {
+        "kind": "functional",
+        "notes": "Potential improvement: 0-1 knapsack or bounded knapsack DP"
+      }
+    },
+    {
+      "id": "N21",
+      "label": "Alternative: Min-Cost Max-Flow",
+      "type": "Module",
+      "attributes": {
+        "kind": "functional",
+        "notes": "Potential improvement: network flow formulation"
+      }
+    },
+    {
+      "id": "N22",
+      "label": "Alternative: Integer Linear Programming",
+      "type": "Module",
+      "attributes": {
+        "kind": "functional",
+        "notes": "Potential improvement: ILP formulation with relaxation"
+      }
+    },
+    {
+      "id": "N23",
+      "label": "Metric: total_points",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "non-functional",
+        "notes": "Sum of surgery difficulty points scheduled during backup power"
+      }
+    },
+    {
+      "id": "N24",
+      "label": "Metric: customer_hours",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "non-functional",
+        "notes": "Total customer-hours of power interruption"
+      }
+    },
+    {
+      "id": "N25",
+      "label": "Metric: energy_used",
+      "type": "Artifact",
+      "attributes": {
+        "kind": "non-functional",
+        "notes": "Hours of backup capacity consumed"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "N1",
+      "target": "N2",
+      "type": "evolves",
+      "strength": "hard",
+      "evidence": "OpenEvolve optimizes the algorithms in initial_program.cpp"
+    },
+    {
+      "source": "N3",
+      "target": "N2",
+      "type": "evaluates",
+      "strength": "hard",
+      "evidence": "Evaluator compiles and runs initial_program.cpp with test data"
+    },
+    {
+      "source": "N2",
+      "target": "N4",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "initial_program.cpp is compiled with main.cpp"
+    },
+    {
+      "source": "N2",
+      "target": "N5",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "initial_program.cpp includes support.hpp for data structures"
+    },
+    {
+      "source": "N2",
+      "target": "N6",
+      "type": "implements",
+      "strength": "hard",
+      "evidence": "Contains evaluatePowerDistribution function"
+    },
+    {
+      "source": "N2",
+      "target": "N7",
+      "type": "implements",
+      "strength": "hard",
+      "evidence": "Contains evaluateInterruptions function"
+    },
+    {
+      "source": "N2",
+      "target": "N8",
+      "type": "implements",
+      "strength": "hard",
+      "evidence": "Contains evaluateInterruptionsWithHospitals function"
+    },
+    {
+      "source": "N6",
+      "target": "N9",
+      "type": "satisfies",
+      "strength": "hard",
+      "evidence": "Power distribution aims to maximize surgery points"
+    },
+    {
+      "source": "N7",
+      "target": "N10",
+      "type": "satisfies",
+      "strength": "hard",
+      "evidence": "Crew dispatching aims to minimize customer hours"
+    },
+    {
+      "source": "N8",
+      "target": "N10",
+      "type": "satisfies",
+      "strength": "hard",
+      "evidence": "Extended dispatching also minimizes customer hours"
+    },
+    {
+      "source": "N6",
+      "target": "N11",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "Surgery scheduling limited by hospital backup capacity"
+    },
+    {
+      "source": "N7",
+      "target": "N12",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "Crew allocation limited by total available crews"
+    },
+    {
+      "source": "N6",
+      "target": "N13",
+      "type": "constrains",
+      "strength": "hard",
+      "evidence": "Surgery points determined by difficulty rating 1-10"
+    },
+    {
+      "source": "N18",
+      "target": "N6",
+      "type": "realized_by",
+      "strength": "hard",
+      "evidence": "Current greedy density algorithm for power optimization"
+    },
+    {
+      "source": "N19",
+      "target": "N7",
+      "type": "realized_by",
+      "strength": "hard",
+      "evidence": "Current greedy marginal benefit for crew dispatching"
+    },
+    {
+      "source": "N20",
+      "target": "N6",
+      "type": "alternative_to",
+      "strength": "soft",
+      "evidence": "DP could provide optimal solution for knapsack-like problem"
+    },
+    {
+      "source": "N21",
+      "target": "N7",
+      "type": "alternative_to",
+      "strength": "soft",
+      "evidence": "MCMF could model crew-substation assignment optimally"
+    },
+    {
+      "source": "N22",
+      "target": "N6",
+      "type": "alternative_to",
+      "strength": "soft",
+      "evidence": "ILP could handle complex constraints and objectives"
+    },
+    {
+      "source": "N6",
+      "target": "N23",
+      "type": "produces",
+      "strength": "hard",
+      "evidence": "Returns total_points in PowerEval struct"
+    },
+    {
+      "source": "N7",
+      "target": "N24",
+      "type": "produces",
+      "strength": "hard",
+      "evidence": "Returns customer_hours in CrewEval struct"
+    },
+    {
+      "source": "N6",
+      "target": "N25",
+      "type": "produces",
+      "strength": "hard",
+      "evidence": "Returns energy_used in PowerEval struct"
+    },
+    {
+      "source": "N6",
+      "target": "N17",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "Power optimization uses SurgeonDatabase for hospital/team data"
+    },
+    {
+      "source": "N7",
+      "target": "N16",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "Crew dispatching uses TicketDatabase for repair time estimates"
+    },
+    {
+      "source": "N8",
+      "target": "N16",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "Extended dispatching uses both databases"
+    },
+    {
+      "source": "N8",
+      "target": "N17",
+      "type": "depends_on",
+      "strength": "hard",
+      "evidence": "Extended dispatching uses hospital team efficiency"
+    }
+  ],
+  "clusters": {
+    "structure": [
+      "initial_program.cpp",
+      "main.cpp",
+      "support.hpp",
+      "evaluator.py",
+      "TicketDatabase",
+      "SurgeonDatabase"
+    ],
+    "requirements": [
+      "Maximize surgery points during outage",
+      "Minimize customer interruption hours"
+    ],
+    "constraints": [
+      "Hospital backup capacity (CAP)",
+      "Total available crews (TOT)",
+      "Surgery difficulty 1-10"
+    ],
+    "algorithms": [
+      "Greedy by density (current)",
+      "Greedy marginal benefit (current)",
+      "Dynamic Programming (alternative)",
+      "Min-Cost Max-Flow (alternative)",
+      "Integer Linear Programming (alternative)"
+    ],
+    "metrics": [
+      "total_points",
+      "customer_hours",
+      "energy_used"
+    ]
+  }
+}
